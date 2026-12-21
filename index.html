@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi">
-<head><script id="vchk">(function(){var V='20261221162611';window.__BUILD=V;
+<head><script id="vchk">(function(){var V='20261221203612';window.__BUILD=V;
 if(location.protocol==='file:')return;
 var K='vchk:'+location.pathname,top=window.top===window,last=Date.now(),shown=false;
 function get(){var u=new URL('version.json',location.href);u.searchParams.set('t',Date.now());
@@ -607,13 +607,13 @@ if(CFG.where==='reading'){
   const put=()=>document.body.appendChild(fab);document.body?put():addEventListener('DOMContentLoaded',put);
 }
 })();
-window.__VG={"key": "u1t:voc", "audio": "u1t-vocab-audio.js?v=20261221162611", "names": {"ut": "Test Unit 1 · Từ vựng & Ngữ pháp"}, "test": false};
+window.__VG={"key": "u1t:voc", "audio": "u1t-vocab-audio.js?v=20261221203612", "names": {"ut": "Test Unit 1 · Từ vựng & Ngữ pháp"}, "test": false};
 window.__VOCW=[];
 window.__VOCQ={};
 /* ======================================================================
    TỪ VỰNG BẮT BUỘC TRƯỚC MỖI PHẦN (Upstream companion)
    Cấu hình (build_unit.py chèn trước script chính):
-     window.__VG = {key:'u2:voc', audio:'unit2-vocab-audio.js?v=20261221162611', names:{leadin:'Lead-in',...}}
+     window.__VG = {key:'u2:voc', audio:'unit2-vocab-audio.js?v=20261221203612', names:{leadin:'Lead-in',...}}
      window.__VOCW = [{id,s,t,pos,vi,en,ex,tr,x,hl?}, ...]   (s = id phần)
    Mỗi phần chỉ mở khi mọi từ của phần đó được đánh dấu "Đã thuộc".
    Lưu: localStorage[key] = {k:{id:1}} (đồng bộ cùng tiến độ).
@@ -1704,7 +1704,8 @@ if (window.__FB) {
 
 </script>
 <script>/* Chặn dán / kéo thả chữ vào ô nhập câu trả lời (tránh chép từ nguồn bên ngoài).
-   Nội dung bài vẫn bôi đen, sao chép, chuột phải bình thường. Ô tìm kiếm (type=search) vẫn dán được. */
+   Nội dung bài vẫn bôi đen, sao chép, chuột phải bình thường. Ô tìm kiếm (type=search) vẫn dán được.
+   Giáo viên không bị chặn: chế độ dạy (?teach=), chế độ xem bài học viên (__VIEW), hoặc máy đã vào trang giáo viên (localStorage 'gv'). */
 (function(){
   var st=document.createElement('style');
   st.textContent='#ncToast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483647;background:#2b2118;color:#fff;'+
@@ -1722,7 +1723,8 @@ if (window.__FB) {
     if(el.tagName==='INPUT'){var ty=(el.type||'text').toLowerCase();return ty!=='search'&&/^(text|email|url|tel|number|)$/.test(ty)}
     return true;
   }
-  function block(e){if(isField(e.target)){e.preventDefault();e.stopPropagation();warn();try{document.dispatchEvent(new CustomEvent('hw-paste',{detail:{id:(e.target.closest('input,textarea,[contenteditable]')||{}).id||''}}))}catch(x){}}}
+  function teacher(){try{return /[?&]teach=/.test(location.search)||!!window.__VIEW||!!window.__GV||localStorage.getItem('gv')==='1'}catch(e){return false}}
+  function block(e){if(teacher())return;if(isField(e.target)){e.preventDefault();e.stopPropagation();warn();try{document.dispatchEvent(new CustomEvent('hw-paste',{detail:{id:(e.target.closest('input,textarea,[contenteditable]')||{}).id||''}}))}catch(x){}}}
   document.addEventListener('paste',block,true);
   document.addEventListener('drop',block,true);
   /* điện thoại: dán từ bàn phím / menu không phát sự kiện paste ở một số trình duyệt */
