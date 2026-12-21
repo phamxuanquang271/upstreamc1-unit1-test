@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi">
-<head><script id="vchk">(function(){var V='20261221133451';window.__BUILD=V;
+<head><script id="vchk">(function(){var V='20261221162611';window.__BUILD=V;
 if(location.protocol==='file:')return;
 var K='vchk:'+location.pathname,top=window.top===window,last=Date.now(),shown=false;
 function get(){var u=new URL('version.json',location.href);u.searchParams.set('t',Date.now());
@@ -607,13 +607,13 @@ if(CFG.where==='reading'){
   const put=()=>document.body.appendChild(fab);document.body?put():addEventListener('DOMContentLoaded',put);
 }
 })();
-window.__VG={"key": "u1t:voc", "audio": "u1t-vocab-audio.js?v=20261221133451", "names": {"ut": "Test Unit 1 · Từ vựng & Ngữ pháp"}, "test": false};
+window.__VG={"key": "u1t:voc", "audio": "u1t-vocab-audio.js?v=20261221162611", "names": {"ut": "Test Unit 1 · Từ vựng & Ngữ pháp"}, "test": false};
 window.__VOCW=[];
 window.__VOCQ={};
 /* ======================================================================
    TỪ VỰNG BẮT BUỘC TRƯỚC MỖI PHẦN (Upstream companion)
    Cấu hình (build_unit.py chèn trước script chính):
-     window.__VG = {key:'u2:voc', audio:'unit2-vocab-audio.js?v=20261221133451', names:{leadin:'Lead-in',...}}
+     window.__VG = {key:'u2:voc', audio:'unit2-vocab-audio.js?v=20261221162611', names:{leadin:'Lead-in',...}}
      window.__VOCW = [{id,s,t,pos,vi,en,ex,tr,x,hl?}, ...]   (s = id phần)
    Mỗi phần chỉ mở khi mọi từ của phần đó được đánh dấu "Đã thuộc".
    Lưu: localStorage[key] = {k:{id:1}} (đồng bộ cùng tiến độ).
@@ -1645,6 +1645,7 @@ if (window.__FB) {
    Mỗi 5 giây khi tab đang hiện, kit/watch.js (__hwa) xếp vào: làm bài · đọc/nghe · treo. Chỉ làm bài + đọc/nghe
    được cộng vào hw_progress/<uid>.data → time[YYYY-MM-DD].site và lday; cả ba loại ghi riêng ở lmix[bài][ngày]
    = {w,r,i} (giây) để giáo viên thấy phút treo. Trang mở 3 phút không thao tác → hỏi "Em còn đang học không?".
+   Đang trong buổi học cùng thầy/cô (window.__LIVE, kit/live.js): cả thời gian mở trang tính là học, ghi riêng ở time[ngày].gv, không hỏi treo máy.
    Trang con trong khung (iframe) báo thao tác lên trang cha (kit/hwping.js), trang cha mới đếm. */
 (async () => {
   try {
@@ -1660,28 +1661,30 @@ if (window.__FB) {
     const day = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     if (!window.__hwa) return;                          // thiếu kit/watch.js → không đếm
     const M = window.__hwa.meter({ ask: true });
-    let busy = false;
-    setInterval(() => { if (document.visibilityState === 'visible' && me()) M.tick(5); }, 5000);
+    let busy = false, gv = 0;                           // gv: giây học cùng thầy/cô chưa gửi
+    setInterval(() => { if (document.visibilityState !== 'visible' || !me()) return; if (window.__LIVE === true) { window.__hwa.mark('r'); gv += 5; } else M.tick(5); }, 5000);
     async function flush() {
       // nhật ký làm bài do kit/watch.js gom trong localStorage (hww:q sự kiện, hww:s các lần mở bài)
       const rd = (x, d) => { try { return JSON.parse(localStorage.getItem(x)) || d; } catch (e) { return d; } };
       const uid = me(); const lq = rd('hww:q', []), ls = rd('hww:s', {}), has = lq.length || Object.keys(ls).length;
       const pk = M.peek();
-      if (!uid || busy || (pk.w + pk.r + pk.i < 5 && !has)) return;
+      if (!uid || busy || (pk.w + pk.r + pk.i + gv < 5 && !has)) return;
       try { localStorage.removeItem('hww:q'); localStorage.removeItem('hww:s'); } catch (e) {}
       const putBack = () => { try { localStorage.setItem('hww:q', JSON.stringify(lq.concat(rd('hww:q', [])).slice(-300))); localStorage.setItem('hww:s', JSON.stringify(Object.assign({}, ls, rd('hww:s', {})))); } catch (e) {} };
-      const o = M.take(), add = o.w + o.r, k = day(); busy = true;
+      const o = M.take(), g = gv, add = o.w + o.r, k = day(); gv = 0; busy = true;
       try {
         await F.runTransaction(db, async tx => {
           const ref = F.doc(db, 'hw_progress', uid), s = await tx.get(ref);
           let d = {}; try { d = s.exists() ? JSON.parse(s.data().data) : {}; } catch (e) { d = {}; }
           const cut = day(new Date(Date.now() - 70 * 864e5));
           if (add) { d.time = d.time || {}; d.time[k] = d.time[k] || {}; d.time[k].site = (d.time[k].site | 0) + add; }
+          if (g) { d.time = d.time || {}; d.time[k] = d.time[k] || {}; d.time[k].gv = (d.time[k].gv | 0) + g; }
           const lid = window.__HWLESSON || (window.__CR && window.__CR.pfx);   // giờ theo từng bài (cho việc giao 'mỗi ngày tối thiểu X phút')
-          if (lid && add) { d.lday = d.lday || {}; const L = d.lday[lid] = d.lday[lid] || {}; L[k] = (L[k] | 0) + add; Object.keys(L).forEach(x => { if (x < cut) delete L[x]; }); }
-          if (lid && (add || o.i)) { d.lmix = d.lmix || {}; const X = d.lmix[lid] = d.lmix[lid] || {}, Z = X[k] = X[k] || { w: 0, r: 0, i: 0 };
-            Z.w += o.w; Z.r += o.r; Z.i += o.i; Object.keys(X).forEach(x => { if (x < cut) delete X[x]; }); }
-          if (d.time) Object.keys(d.time).forEach(x => { if (x < cut) delete d.time[x]; });
+          if (lid && add + g) { d.lday = d.lday || {}; const L = d.lday[lid] = d.lday[lid] || {}; L[k] = (L[k] | 0) + add + g; Object.keys(L).forEach(x => { if (x < cut) delete L[x]; }); }
+          if (lid && (add || g || o.i)) { d.lmix = d.lmix || {}; const X = d.lmix[lid] = d.lmix[lid] || {}, Z = X[k] = X[k] || { w: 0, r: 0, i: 0 };
+            Z.w += o.w; Z.r += o.r + g; Z.i += o.i; Object.keys(X).forEach(x => { if (x < cut) delete X[x]; }); }
+          const cutT = day(new Date(Date.now() - 400 * 864e5));   // giờ theo ngày giữ hơn một năm để xem theo tháng
+          if (d.time) Object.keys(d.time).forEach(x => { if (x < cutT) delete d.time[x]; });
           if (has) {
             const W = d.wlog = Array.isArray(d.wlog) ? d.wlog : [];
             lq.forEach(e => W.push(e));
@@ -1691,7 +1694,7 @@ if (window.__FB) {
           }
           tx.set(ref, { data: JSON.stringify(d), updated: F.serverTimestamp() });
         });
-      } catch (e) { M.back(o); if (has) putBack(); } finally { busy = false; }
+      } catch (e) { M.back(o); gv += g; if (has) putBack(); } finally { busy = false; }
     }
     setInterval(flush, 60000);
     addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
