@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi">
-<head><script id="vchk">(function(){var V='20261221203612';window.__BUILD=V;
+<head><script id="vchk">(function(){var V='20261222143421';window.__BUILD=V;
 if(location.protocol==='file:')return;
 var K='vchk:'+location.pathname,top=window.top===window,last=Date.now(),shown=false;
 function get(){var u=new URL('version.json',location.href);u.searchParams.set('t',Date.now());
@@ -254,9 +254,11 @@ window.__AIK="N3A2MzltZmJZRW1EUGRCdWMyZlcwV2N5WUYzYnlkR1dnOWdVU3dMYUp2WDhEUUU5Tm
         const h=new Headers();hdrs(init).forEach(([a,b])=>{if(a.toLowerCase()!=='authorization')h.set(a,b)});h.set('Authorization','Bearer '+k);
         const res=await fetch(url,{...init,headers:h});
         if(res.status===429){const ra=parseFloat(res.headers.get('retry-after'));cdSet(k,(isFinite(ra)&&ra>0?ra:20)*1000);last=res;continue}
+        if(res.status===403&&/network settings/i.test(await res.clone().text().catch(()=>''))){last=res;break}   // Groq chặn đường mạng này, khoá vẫn tốt: không bắt khoá nghỉ, đổi mạng là chấm lại được ngay
         if(res.status===401||res.status===403){cdSet(k,3600e3);last=res;continue}
         return res;
       }
+      if(last&&last.status===403&&!KEYS.some(k=>cdGet()[id(k)]>Date.now()))break;   // bị chặn mạng: thử thêm cũng vô ích
       // mọi khoá đang nghỉ: chờ khoá sớm rảnh nhất nếu không quá 20 giây, rồi thử thêm một vòng
       const soon=Math.min(...KEYS.map(k=>(cdGet()[id(k)]||0)))-Date.now();
       if(round||soon>20000||(init&&init.signal&&init.signal.aborted))break;
@@ -607,13 +609,13 @@ if(CFG.where==='reading'){
   const put=()=>document.body.appendChild(fab);document.body?put():addEventListener('DOMContentLoaded',put);
 }
 })();
-window.__VG={"key": "u1t:voc", "audio": "u1t-vocab-audio.js?v=20261221203612", "names": {"ut": "Test Unit 1 · Từ vựng & Ngữ pháp"}, "test": false};
+window.__VG={"key": "u1t:voc", "audio": "u1t-vocab-audio.js?v=20261222143421", "names": {"ut": "Test Unit 1 · Từ vựng & Ngữ pháp"}, "test": false};
 window.__VOCW=[];
 window.__VOCQ={};
 /* ======================================================================
    TỪ VỰNG BẮT BUỘC TRƯỚC MỖI PHẦN (Upstream companion)
    Cấu hình (build_unit.py chèn trước script chính):
-     window.__VG = {key:'u2:voc', audio:'unit2-vocab-audio.js?v=20261221203612', names:{leadin:'Lead-in',...}}
+     window.__VG = {key:'u2:voc', audio:'unit2-vocab-audio.js?v=20261222143421', names:{leadin:'Lead-in',...}}
      window.__VOCW = [{id,s,t,pos,vi,en,ex,tr,x,hl?}, ...]   (s = id phần)
    Mỗi phần chỉ mở khi mọi từ của phần đó được đánh dấu "Đã thuộc".
    Lưu: localStorage[key] = {k:{id:1}} (đồng bộ cùng tiến độ).
