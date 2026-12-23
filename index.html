@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi">
-<head><script id="vchk">(function(){var V='20261223015152';window.__BUILD=V;
+<head><script id="vchk">(function(){var V='20261223180505';window.__BUILD=V;
 if(location.protocol==='file:')return;
 var K='vchk:'+location.pathname,top=window.top===window,last=Date.now(),shown=false;
 function get(){var u=new URL('version.json',location.href);u.searchParams.set('t',Date.now());
@@ -609,13 +609,13 @@ if(CFG.where==='reading'){
   const put=()=>document.body.appendChild(fab);document.body?put():addEventListener('DOMContentLoaded',put);
 }
 })();
-window.__VG={"key": "u1t:voc", "audio": "u1t-vocab-audio.js?v=20261223015152", "names": {"ut": "Test Unit 1 · Từ vựng & Ngữ pháp"}, "test": false};
+window.__VG={"key": "u1t:voc", "audio": "u1t-vocab-audio.js?v=20261223180505", "names": {"ut": "Test Unit 1 · Từ vựng & Ngữ pháp"}, "test": false};
 window.__VOCW=[];
 window.__VOCQ={};
 /* ======================================================================
    TỪ VỰNG BẮT BUỘC TRƯỚC MỖI PHẦN (Upstream companion)
    Cấu hình (build_unit.py chèn trước script chính):
-     window.__VG = {key:'u2:voc', audio:'unit2-vocab-audio.js?v=20261223015152', names:{leadin:'Lead-in',...}}
+     window.__VG = {key:'u2:voc', audio:'unit2-vocab-audio.js?v=20261223180505', names:{leadin:'Lead-in',...}}
      window.__VOCW = [{id,s,t,pos,vi,en,ex,tr,x,hl?}, ...]   (s = id phần)
    Mỗi phần chỉ mở khi mọi từ của phần đó được đánh dấu "Đã thuộc".
    Lưu: localStorage[key] = {k:{id:1}} (đồng bộ cùng tiến độ).
@@ -3013,7 +3013,9 @@ if(T&&T.wire){
     busy=btn.disabled=true;try{W=W||await wire('teacher');ON=w.code;TK=tk||null;if(!unK)unK=W.R.onValue(W.skew,s=>{skew=+s.val()||0});T.begin();if(TK)T.task(TK);
       await W.R.onDisconnect(W.at(ON)).remove();await W.R.remove(W.at(ON));await W.R.remove(W.up(ON)).catch(()=>{});
       obs=new MutationObserver(tPage);obs.observe(root(),{subtree:true,childList:true,attributes:true,characterData:true});
-      un=W.R.onValue(W.info,s=>{if(s.val()===true&&ON){W.R.onDisconnect(W.at(ON)).remove().catch(()=>{});all()}})}
+      /* rớt mạng rồi nối lại: máy chủ có thể tới lúc này mới báo mất kết nối cũ và xoá cả nhánh, sau khi all() đã gửi lại; mất mục "on" thì máy em rời buổi dạy, nên thấy mất là gửi lại hết */
+      let up=false,hl=0;const heal=()=>{if(hl)return;hl=setTimeout(()=>{hl=0;if(ON===w.code&&up&&gone)all()},700)};let gone=false;
+      const u1=W.R.onValue(W.info,s=>{up=s.val()===true;if(up&&ON){W.R.onDisconnect(W.at(ON)).remove().catch(()=>{});all()}}),u2=W.R.onValue(W.at(ON,'on'),s=>{gone=s.val()===null;if(gone)heal()},()=>{});un=()=>{clearTimeout(hl);u1();u2()}}
     catch(e){stop();T.msg('Chưa nối được với máy học viên. Kiểm tra mạng rồi bấm lại.',1)}busy=btn.disabled=false;keep();paint()}
   /* công cụ lớp học (kit/congcu.js): gửi một mục bất kỳ, nghe mục học viên gửi lên (up/<MÃ>/<uid>/<mục>), tìm phần tử theo số data-m */
   window.__CCT={on:()=>!!ON,busy:()=>!!TK,now,put:(k,v)=>{if(ON&&W)return W.R.set(W.at(ON,k),v===null?null:J(v)).catch(()=>{})},hear:(u,k,f)=>W.R.onValue(W.up(ON,u,k),s=>f(jp(s.val())),()=>{}),el:m=>{for(const e of [root(),...root().querySelectorAll('*')])if(ids.get(e)===m)return e;return null},root};
