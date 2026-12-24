@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi">
-<head><script id="vchk">(function(){var V='20261223180505';window.__BUILD=V;
+<head><script id="vchk">(function(){var V='20261225025209';window.__BUILD=V;
 if(location.protocol==='file:')return;
 var K='vchk:'+location.pathname,top=window.top===window,last=Date.now(),shown=false;
 function get(){var u=new URL('version.json',location.href);u.searchParams.set('t',Date.now());
@@ -517,14 +517,15 @@ function voice(){if(HUB||VIEW)return Promise.resolve(null);return VP=VP||new Pro
 const own=it=>!!(it.m&&it.m.vid)||!!(window.__SAY&&window.__SAY[(it.m&&it.m.say)||it.w]);   // bài đã có bản thu riêng cho từ này
 function prep(it){if(!own(it))voice().then(G=>G&&G.want(it.w))}   // vừa thêm vào sổ: thu sẵn để lát nữa nghe được ngay
 let SQ=0;
-async function speakV(it,btn){const me=++SQ,G=await voice();if(me!==SQ)return;if(!G)return tts(it.w);
+async function speakV(it,btn){if(!window.GIONG||!GIONG.has(it.w))LOA.mo();   // giọng còn phải tải: mở tiếng ngay trong cú chạm này
+  const me=++SQ,G=await voice();if(me!==SQ)return;if(!G)return tts(it.w);
   if(!G.has(it.w)){if(btn){btn.disabled=true;btn.textContent='⏳'}await Promise.race([G.want(it.w),new Promise(r=>setTimeout(r,14000))]);if(btn){btn.disabled=false;btn.textContent='🔊'}if(me!==SQ)return}
   if(G.has(it.w))G.play(it.w,()=>tts(it.w));else tts(it.w)}
 function speak(it,btn){
   SQ++;if(window.GIONG&&!HUB)GIONG.stop();
   const key=(it.m&&it.m.say)||it.w;
-  if(it.m&&it.m.vid&&!window.__VSAY&&window.VG&&VG.loadSay){VG.loadSay().then(()=>{if(window.__VSAY)speak(it)});return}
-  const vs=it.m&&it.m.vid&&window.__VSAY&&window.__VSAY[it.m.vid];if(vs){try{speechSynthesis.cancel();new Audio(vs).play().catch(()=>{})}catch(e){}return}  // phát âm của bộ từ vựng trước unit
+  if(it.m&&it.m.vid&&!window.__VSAY&&window.VG&&VG.loadSay){LOA.mo();VG.loadSay().then(()=>{if(window.__VSAY)speak(it)});return}
+  const vs=it.m&&it.m.vid&&window.__VSAY&&window.__VSAY[it.m.vid];if(vs){try{speechSynthesis.cancel()}catch(e){}LOA.play(vs).catch(()=>{});return}  // phát âm của bộ từ vựng trước unit
   if(typeof window.say==='function'&&window.__SAY&&window.__SAY[key]){try{window.say(key);return}catch(e){}}
   speakV(it,btn);
 }
@@ -609,13 +610,13 @@ if(CFG.where==='reading'){
   const put=()=>document.body.appendChild(fab);document.body?put():addEventListener('DOMContentLoaded',put);
 }
 })();
-window.__VG={"key": "u1t:voc", "audio": "u1t-vocab-audio.js?v=20261223180505", "names": {"ut": "Test Unit 1 · Từ vựng & Ngữ pháp"}, "test": false};
+window.__VG={"key": "u1t:voc", "audio": "u1t-vocab-audio.js?v=20261225025209", "names": {"ut": "Test Unit 1 · Từ vựng & Ngữ pháp"}, "test": false};
 window.__VOCW=[];
 window.__VOCQ={};
 /* ======================================================================
    TỪ VỰNG BẮT BUỘC TRƯỚC MỖI PHẦN (Upstream companion)
    Cấu hình (build_unit.py chèn trước script chính):
-     window.__VG = {key:'u2:voc', audio:'unit2-vocab-audio.js?v=20261223180505', names:{leadin:'Lead-in',...}}
+     window.__VG = {key:'u2:voc', audio:'unit2-vocab-audio.js?v=20261225025209', names:{leadin:'Lead-in',...}}
      window.__VOCW = [{id,s,t,pos,vi,en,ex,tr,x,hl?}, ...]   (s = id phần)
    Mỗi phần chỉ mở khi mọi từ của phần đó được đánh dấu "Đã thuộc".
    Lưu: localStorage[key] = {k:{id:1}} (đồng bộ cùng tiến độ).
@@ -655,13 +656,14 @@ const VG={
 };
 
 /* ---------- âm thanh: tải file phát âm khi cần ---------- */
-let SAY=window.__VSAY||null,sayP=null,cur=null;
+let SAY=window.__VSAY||null,sayP=null,spN=0;
 function loadSay(){if(SAY||!CFG.audio)return Promise.resolve();if(!sayP)sayP=new Promise(r=>{const s=document.createElement('script');s.src=CFG.audio;s.onload=()=>{SAY=window.__VSAY||{};r()};s.onerror=()=>{SAY={};window.__VSAY=window.__VSAY||SAY;r()};document.head.appendChild(s)});return sayP}
 function speak(w){
-  try{if(cur){cur.pause();cur=null}speechSynthesis.cancel()}catch(e){}
-  const go=()=>{const src=SAY&&SAY[w.id];
-    if(src){cur=new Audio(src);cur.play().catch(()=>{});return}
+  const n=++spN;LOA.stop();try{speechSynthesis.cancel()}catch(e){}
+  const go=()=>{if(n!==spN)return;const src=SAY&&SAY[w.id];   // chờ tải xong mà đã sang thẻ khác thì chỉ đọc thẻ mới nhất
+    if(src){LOA.play(src).catch(()=>{});return}
     try{const u=new SpeechSynthesisUtterance(w.t.replace(/\bsb\b/g,'somebody').replace(/\bsth\b/g,'something'));u.lang='en-GB';u.rate=.9;speechSynthesis.speak(u)}catch(e){}};
+  if(!SAY&&CFG.audio)LOA.mo();   // giọng còn đang tải: mở tiếng ngay trong cú chạm này
   loadSay().then(go);
 }
 
@@ -1058,7 +1060,7 @@ function rtEnd(){
   if(window.SFX)SFX.play(wrong.length?'bad':'done');
   $('#vgEnd').onclick=next;
 }
-function close(){if(!BOX)return;BOX.hidden=true;document.body.style.overflow='';try{if(cur)cur.pause()}catch(e){}
+function close(){if(!BOX)return;BOX.hidden=true;document.body.style.overflow='';spN++;LOA.stop();
   const f=FC&&FC.done;FC=null;if(f)f()}
 VG.loadSay=loadSay;
 
@@ -1737,6 +1739,22 @@ if (window.__FB) {
 
 /* Tiếng gõ phím kiểu bàn phím cơ khi gõ vào ô trả lời (bản ghi phím thật nhúng sẵn, phát bằng Web Audio).
    Kèm bộ tiếng đúng/sai/xong bài (window.SFX). Nút 🔊 nhỏ góc dưới bên trái hiện khi đang gõ hoặc vừa có tiếng, để bật/tắt; lựa chọn lưu ở localStorage 'kc:on' (dùng chung mọi trang). */
+/* ---------- LOA: tiếng đọc từ trên điện thoại ----------
+   iPhone (và trình duyệt trong Zalo, Messenger) chỉ cho phát ở thẻ <audio> đã được chạm một lần, và chỉ tính ngay trong cú chạm.
+   Giọng đọc còn phải tải thì tới lúc phát đã ngoài cú chạm, máy chặn, em không nghe thấy gì. Vì vậy mọi tiếng đọc từ dùng chung
+   một thẻ, và ngay trong cú chạm thì phát trước một đoạn im lặng rất ngắn để giữ quyền phát.
+     LOA.mo(a)          gọi trong cú chạm, trước khi chờ tải: mở thẻ a (bỏ trống = thẻ chung). Mở rồi thì không làm gì.
+     LOA.play(src, het) phát ở thẻ chung, het() khi đọc hết; trả về promise · LOA.stop() · LOA.el() thẻ chung */
+(function(){
+  if(window.LOA)return;
+  var el=null,IM='data:audio/wav;base64,'+btoa('RIFF\xA4\x01\0\0WAVEfmt \x10\0\0\0\x01\0\x01\0@\x1f\0\0@\x1f\0\0\x01\0\x08\0data\x80\x01\0\0'+new Array(385).join('\x80'));
+  function get(){return el||(el=new Audio())}
+  function play(a){var p=a.play();if(p&&p.then)p.then(function(){a.__mo=1},function(e){if(e&&e.name==='AbortError')a.__mo=1});return p||Promise.resolve()}
+  window.LOA={el:get,
+    mo:function(a){if(!a){a=get();if(a.paused)a.onended=a.onerror=null}if(a.__mo||!a.paused)return;a.src=IM;play(a)},
+    play:function(s,het){var a=get();a.onerror=null;a.onended=het||null;a.src=s;return play(a)},
+    stop:function(){if(el){el.onended=null;try{el.pause()}catch(e){}}}};
+})();
 (function(){
   if(window.__KC)return;window.__KC=1;
   var KEY='kc:on',on=localStorage.getItem(KEY)!=='0',ctx=null,btn=null,hideT;
@@ -1781,7 +1799,8 @@ if (window.__FB) {
   function ac(){
     if(!ctx){var A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ctx=new A();
       master=ctx.createGain();master.gain.value=0.65;master.connect(ctx.destination);samp=makeSample(ctx.sampleRate);loadRec()}
-    if(ctx.state==='suspended')ctx.resume();return ctx;
+    if(ctx.state!=='running'){var rp=ctx.resume();if(rp&&rp.catch)rp.catch(function(){})}   /* iPhone sau cuộc gọi, khoá máy: 'interrupted' chứ không phải 'suspended' */
+    return ctx;
   }
   function play(k,rep){
     var now=performance.now();if(now-last<60)return;last=now;          /* gõ quá nhanh thì không chồng tiếng */
@@ -3157,7 +3176,7 @@ const sp1=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCa
 const okW=(v,x)=>{const a=sp1(v);if(!a)return false;const w=x.w.replace(/\s*\([^)]*\)/g,'');return [x.w,w,w.replace(/\b(sb's|one's|sb\/sth|sb|sth)\b/g,' '),w.replace(/\bsb\b/g,'somebody').replace(/\bsth\b/g,'something')].map(sp1).some(b=>a===b||(/^n/.test(x.pos||'')&&sg1(a)===sg1(b)))};
 /* đọc một từ: bản thu ở Góc học (giong-bai.js) nếu có, không thì giọng máy */
 let gB=null;const TTS=w=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(w).replace(/\bsb\b/g,'somebody').replace(/\bsth\b/g,'something'));u.lang='en-GB';u.rate=.9;speechSynthesis.speak(u)}catch(e){}};
-const SAY=async w=>{if(!window.GIONG&&!gB)gB=new Promise(r=>{const s=document.createElement('script');s.src=(window.__HWU||'https://phamxuanquang271.github.io/homework/')+'giong-bai.js';s.onload=s.onerror=r;document.head.appendChild(s)});if(gB)await gB;window.GIONG?GIONG.play(w,()=>TTS(w)):TTS(w)};
+const SAY=async w=>{LOA.mo();if(!window.GIONG&&!gB)gB=new Promise(r=>{const s=document.createElement('script');s.src=(window.__HWU||'https://phamxuanquang271.github.io/homework/')+'giong-bai.js';s.onload=s.onerror=r;document.head.appendChild(s)});if(gB)await gB;window.GIONG?GIONG.play(w,()=>TTS(w)):TTS(w)};
 
 /* ================================ GIÁO VIÊN ================================ */
 if(T&&X){
