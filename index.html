@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi">
-<head><script id="vchk">(function(){var V='20261226133949';window.__BUILD=V;
+<head><script id="vchk">(function(){var V='20261226140544';window.__BUILD=V;
 if(location.protocol==='file:')return;
 var K='vchk:'+location.pathname,top=window.top===window,last=Date.now(),shown=false;
 function get(){var u=new URL('version.json',location.href);u.searchParams.set('t',Date.now());
@@ -610,13 +610,13 @@ if(CFG.where==='reading'){
   const put=()=>document.body.appendChild(fab);document.body?put():addEventListener('DOMContentLoaded',put);
 }
 })();
-window.__VG={"key": "u1t:voc", "audio": "u1t-vocab-audio.js?v=20261226133949", "names": {"ut": "Test Unit 1 · Từ vựng & Ngữ pháp"}, "test": false};
+window.__VG={"key": "u1t:voc", "audio": "u1t-vocab-audio.js?v=20261226140544", "names": {"ut": "Test Unit 1 · Từ vựng & Ngữ pháp"}, "test": false};
 window.__VOCW=[];
 window.__VOCQ={};
 /* ======================================================================
    TỪ VỰNG BẮT BUỘC TRƯỚC MỖI PHẦN (Upstream companion)
    Cấu hình (build_unit.py chèn trước script chính):
-     window.__VG = {key:'u2:voc', audio:'unit2-vocab-audio.js?v=20261226133949', names:{leadin:'Lead-in',...}}
+     window.__VG = {key:'u2:voc', audio:'unit2-vocab-audio.js?v=20261226140544', names:{leadin:'Lead-in',...}}
      window.__VOCW = [{id,s,t,pos,vi,en,ex,tr,x,hl?}, ...]   (s = id phần)
    Mỗi phần chỉ mở khi mọi từ của phần đó được đánh dấu "Đã thuộc".
    Lưu: localStorage[key] = {k:{id:1}} (đồng bộ cùng tiến độ).
@@ -3653,5 +3653,252 @@ window.__CCS={mp,q,st,lb,pp,ex:exF,rep,
   end(){dicTo(document.body);if(window.WB&&WB.hide)WB.hide();SB=null;LBp();Q=null;E=null;mine=null;sig='';firstS=true;if(O)lb(null);drop()}};
 const refitSoon=()=>setTimeout(refit);
 })();
-</script></body>
+</script><script id="kho-day">
+/* SỔ CÂU ĐÃ GIAO của từng em. Dùng chung cho Ngân hàng đề, Kho bài giảng (dashboard) và nút Kho trong chế độ dạy.
+   Yêu cầu của giáo viên, 26/12/2026: không giao trùng bài cũ, trừ câu em làm sai; em đã làm câu đó, bài đó rồi thì phải báo.
+   Khoá của một câu tính từ chính chữ của câu, nên cùng một câu nằm ở hai đề, hay ở cả kho bài giảng lẫn ngân hàng đề, vẫn nhận ra là một.
+   Không có tài liệu riêng: sổ dựng lại từ những gì đã lưu, nên không bao giờ lệch với đề đã giao.
+     hw_review/nhde.g.<mã>            {ngay, ten, lop, em: [uid được giao], K: [khoá từng câu theo thứ tự đề], Q: [chỗ của từng câu trong trang làm đề], kq: {<uid>: '10-…'}}   (bản cũ: kq = [đúng, tổng])
+         kq mỗi câu một ký tự, theo đúng thứ tự của K: 1 đúng · 0 sai · - chưa làm · + đã làm mà không chấm đúng sai (bài viết). Bài đọc ghi 'ie:maps*13' vì một bài chiếm 13 ký tự
+     hw_review/bg.k.<LỚP>.<mã phần>   {d, r, c: {<uid>: ['<ngày> 10-3…', …]}}   mỗi lần làm một chuỗi, theo thứ tự câu của phần đó (khoá câu: K trong kho_banned/muc); 3 = chỉ chữa chung
+   Trạng thái một câu với một em: 1 làm đúng · 0 làm sai · 2 đã giao, chưa làm · 3 chữa chung trên lớp · 4 đã làm, không rõ đúng sai */
+window.__SC=(()=>{
+const gon=s=>String(s==null?'':s).replace(/<[^>]+>/g,' ').replace(/&[a-z#0-9]+;/gi,' ').normalize('NFC').toLowerCase().replace(/[’‘`´]/g,"'").replace(/[^\p{L}\p{N}']+/gu,' ').trim();
+const bam=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return (4294967296*(2097151&b)+(a>>>0)).toString(36)};
+/* câu quá ngắn hoặc không có chữ (phát âm, viết dạng từ) thì tính thêm các phương án hoặc đáp án */
+const khoa=x=>{const q=Array.isArray(x.q)?x.q.join(''):x.q!==undefined?x.q:x.t;let b=gon([x.s,q,x.k].filter(v=>typeof v==='string').join(' '));if(b.length<24)b+='#'+(x.o&&x.o.length?x.o.map(gon).sort().join('|'):gon(Array.isArray(x.a)?x.a[0]:x.a));return bam(b)};
+/* khoá mọi câu của một phần trong đề; tra = {np, le: mã → câu; hs: 'đề/phần' → phần; ie: bài đọc → số câu}. Câu trong đoạn văn tính theo đoạn văn và số thứ tự */
+const khoaPhan=(p,tra)=>{if(p.k==='np'||p.k==='le')return p.ids.map(i=>{const q=tra[p.k](i);return q?q.kc||(q.kc=khoa(q)):p.k+':'+i});if(p.k==='ie')return ['ie:'+p.key];if(p.k==='tu')return (p.items||[]).filter(i=>i.m).map(i=>'tu:'+i.m);
+  const x=tra.hs(p.key);if(!x)return [];if(!x.items.length)return ['v:'+p.key];const ch=p.chi&&new Set(p.chi),d=x.pas&&(x.kd||(x.kd='d'+bam(gon(x.pas))));return x.items.map((q,i)=>ch&&!ch.has(q.n)?null:d?d+':'+i:q.kc||(q.kc=khoa(q))).filter(Boolean)};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,ngan=d=>d.split('-').reverse().slice(0,2).map(Number).join('/');
+/* sổ của một em: Map khoá → {d: ngày, st, t: tên đề, x: ghi thêm, b: 1 nếu là đề soạn cho một buổi dạy}. Lần sau cùng thắng; cùng ngày thì kết quả thắng "đã giao"; "chữa chung" không bao giờ xoá kết quả em tự làm.
+   them = [[khoá, ngày, st, tên, ghi thêm]] từ các trang bài riêng; khoK(mã phần) = khoá các câu của một phần trong kho bài giảng */
+function so(uid,lop,nhde,bg,them,khoK){const M=new Map(),C=[],hn=iso(new Date()),gh=(k,d,st,t,x,b)=>{if(st===3){C.push([k,d,t]);return}const c=M.get(k);if(!c||d>c.d||(d===c.d&&(st<2||c.st>1)))M.set(k,{d,st,t,x,b})};
+  Object.values((nhde||{}).g||{}).filter(Boolean).sort((a,b)=>a.luc-b.luc).forEach(g=>{if(g.lop!==lop||(g.em&&!g.em.includes(uid)))return;const r=(g.kq||{})[uid],cu=r&&typeof r!=='string',b=g.kieu==='day'?1:0,cho=b&&g.ngay<hn?3:2;let j=0;
+    (g.K||[]).forEach(k0=>{const [k,m]=k0.split('*'),n=+m||1,z=cu||!r?'':r.slice(j,j+n);j+=n;
+      if(m){const co=/[01]/.test(z);gh(k,g.ngay,co||cu?4:cho,g.ten,co?`đúng ${z.split('1').length-1}/${n}`:cu&&g.K.length===1?`đúng ${r[0]}/${r[1]}`:'',b)}
+      else gh(k,g.ngay,z==='1'?1:z==='0'?0:z==='+'||cu?4:cho,g.ten,'',b)})});
+  Object.entries(((bg||{}).k||{})[lop]||{}).forEach(([id,x])=>{const K=khoK?khoK(id)||[]:[];(((x||{}).c||{})[uid]||[]).forEach(z=>{const [d,v]=z.split(' ');K.forEach((k,i)=>{if(v[i]==='1'||v[i]==='0')gh(k,d,+v[i],'bài làm trên lớp');else if(v[i]==='3')gh(k,d,3,'bài chữa trên lớp')})})});
+  (them||[]).forEach(x=>gh(...x));C.forEach(([k,d,t])=>{const c=M.get(k);if(!c||((c.st===2||c.st===3)&&d>=c.d))M.set(k,{d,st:3,t})});return M}
+/* thêm một lần làm vào lịch sử một phần của một em. Cùng ngày thì ghép làm một; lần cũ mà câu nào cũng đã có kết quả mới hơn thì bỏ, nên lịch sử không dài mãi */
+const ghep=(L,ngay,z)=>{const A=(L||[]).map(x=>x.split(' ')),c=A.find(x=>x[0]===ngay);if(c)c[1]=[...z].map((v,i)=>v==='-'||(v==='3'&&/[01]/.test(c[1][i]||''))?c[1][i]||'-':v).join('');else A.push([ngay,z]);
+  return A.filter((x,j)=>[...x[1]].some((v,i)=>v!=='-'&&!A.slice(j+1).some(y=>/[01]/.test(y[1][i]||'')||(v==='3'&&y[1][i]==='3')))).map(x=>x.join(' '))};
+/* một dòng về một em với một phần n câu: "đã làm 22/12, đúng 5/6", "được giao 2/8 câu (26/12), chưa làm". R = các dòng sổ của em đó */
+const tom=(R,n)=>{R=R.filter(Boolean);if(!R.length)return '';const x=R.find(z=>z.x),co=R.filter(z=>z.st<2),dg=co.filter(z=>z.st===1).length,l4=R.filter(z=>z.st===4),C=co.length?co:l4.length?l4:R.some(z=>z.st===3)?R.filter(z=>z.st===3):R.filter(z=>z.b).length?R.filter(z=>z.b):R,d=ngan(C.map(z=>z.d).sort().pop()),m=C.length<n?` ${C.length}/${n} câu (${d})`:' '+d;
+  if(x)return `đã làm ${d}, ${x.x}`;if(co.length)return n>1?`đã làm${m}, đúng ${C.length<n?dg+' câu':dg+'/'+n}`:`làm ${dg?'đúng':'sai'} ${d}`;return l4.length?`đã làm${m}`:C[0].st===3?`đã chữa chung${m}`:C[0].b?`sắp làm trên lớp${m}`:`được giao${m}, chưa làm`};
+/* gộp các em có cùng một dòng: [[tên, dòng]] → ["Bình và Chi đều được giao 2/8 câu (26/12), chưa làm"] */
+const gopEm=L=>{const M=new Map();L.forEach(([t,x])=>{if(x)M.set(x,[...(M.get(x)||[]),t])});return [...M].map(([x,A])=>`${A.length>1?A.slice(0,-1).join(', ')+' và '+A[A.length-1]+' đều':A[0]} ${x}`)};
+/* K lưu kèm đề lúc giao */
+const khoaLuu=(P,tra)=>P.flatMap(p=>p.k==='ie'?[`ie:${p.key}*${tra.ie(p.key)||1}`]:khoaPhan(p,tra));
+/* kết quả gộp mọi lần làm của một em với một phần n câu: "đúng 7/8", hoặc "đúng 3 trong 4 câu đã làm". Chưa tự làm câu nào thì trả về rỗng */
+const dung=(R,n)=>{const c=R.filter(z=>z&&z.st<2),d=c.filter(z=>z.st===1).length;return !c.length?'':c.length<n?`đúng ${d} trong ${c.length} câu đã làm`:`đúng ${d}/${n}`};
+/* bộ dữ liệu của một đề giao về nhà: mỗi tháng một bộ (de2612 = tháng 12/2026), để tài liệu của một em không phình quá giới hạn 1 MB. Mã đề = 'g' + mốc giờ hệ 36 */
+const bo=id=>{const d=new Date(parseInt(String(id).slice(1),36)||0);return 'de'+String(d.getUTCFullYear()).slice(2)+String(d.getUTCMonth()+1).padStart(2,'0')};
+/* kết quả từng câu của một em ở trang làm đề (kit/game-src/lam-de/luu.js), viết thành chuỗi như kq. w = {raw: dữ liệu <bộ>_progress của em, ov: câu giáo viên chấm lại} · g = đề đã giao, g.Q[i] = '<bài>:<câu>' của câu thứ i.
+   Tính theo lần làm đầu: làm lại sau khi đã xem đáp án thì không nói lên điều gì. Chưa làm câu nào thì trả về rỗng */
+const kqTu=(w,g)=>{const P=x=>{try{return typeof x==='string'?JSON.parse(x)||{}:x||{}}catch(e){return {}}},b=bo(g.id),raw=w.raw||{},L=P(raw[b+':first']),ov=w.ov||{};let co=0;
+  const s=(g.K||[]).map((k,i)=>{const n=+k.split('*')[1]||1,v=(g.Q||[])[i];if(!v)return '-'.repeat(n);const id=g.id+'-'+v,j=id.lastIndexOf(':');if(id.slice(j+1)==='v'){const d=(P(raw[b+':'+id.slice(0,j)]).done||{}).v;if(d)co=1;return d?'+':'-'}const r=id in ov?ov[id]:L[id];if(r===undefined)return '-';co=1;return r?'1':'0'}).join('');return co?s:''};
+return {gon,bam,khoa,khoaPhan,khoaLuu,so,ghep,tom,gopEm,dung,ngan,bo,kqTu}})();
+
+/* VẼ MỘT PHẦN CỦA KHO BÀI GIẢNG: dùng chung cho dashboard giáo viên (teacher-kho.js) và chế độ dạy (kho.js). Dữ liệu dựng bằng kit/game-src/kho/dung_kho.py.
+   Phần p: {id, t: tên, y: ý, l: loại, v: trình độ, p: phút, ng: nguồn, moi, s: [html từng slide], q: [{q, o?, a, g, w?}]}. Có s thì mỗi mục là một slide; chỉ có q thì tự chia câu ra slide.
+   [data-h] = một bước bấm hiện, theo thứ tự trên trang. bat(e, bật?) hiện hoặc che một bước ngay tại chỗ, không dựng lại slide, để nét bút không mất chỗ bám. */
+window.__KV=(()=>{
+const H=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),LO={qt:'Quy tắc',loi:'Lỗi hay gặp',lt:'Luyện tập',tc:'Trò chơi',kd:'Khởi động'};
+const cot=o=>{const m=Math.max(...o.map(x=>x.length));return o.length===2?2:m<=15?4:m<=34?2:1};
+/* chia câu ra slide theo số dòng ước tính */
+const gon=q=>!q.o&&!q.w&&q.q.length<22,nang=q=>gon(q)?1.4:Math.ceil(q.q.length/64)+(q.o?Math.ceil(q.o.length/cot(q.o))*1.15:q.w?1:0)+(q.g?1.5:.9);
+function chia(p){if(p._c)return p._c;const L=[];let c=[],n=0;(p.q||[]).forEach((q,i)=>{const k=nang(q);if(c.length&&(n+k>15.6||c.length>=8)){L.push(c);c=[];n=0}c.push(i);n+=k});if(c.length)L.push(c);
+  /* slide cuối quá ít câu thì san bớt từ slide trước */
+  if(L.length>1&&L[L.length-1].length===1&&L[L.length-2].length>2)L[L.length-1].unshift(L[L.length-2].pop());return p._c=L}
+const so=p=>(p.s?p.s.length:0)+(p.q?chia(p).length:0),dapAn=q=>q.o?q.o[q.a]:q.a[0];
+const cau=(q,i)=>{const t=H(q.q),b='<u class="tr"><ins></ins></u>',c=q.o?cot(q.o):0;return `<li data-h data-i="${i}"><p lang="${q.q.includes('→')&&!q.o?'':'en'}"><b>${i+1}.</b> ${t.includes('____')?t.replace(/____/g,b):t}</p>${q.w?'<p class="vi"><ins lang="en"></ins></p>':''}${q.o?`<div class="op c${c}">${q.o.map((o,j)=>`<span lang="en"><i>${'ABCD'[j]}</i>${H(o)}</span>`).join('')}</div>`:''}${q.g?'<p class="kgt"></p>':''}<div class="tl"></div></li>`};
+/* slide thứ i của phần p; dau = dòng nhỏ trên cùng (học sinh cũng thấy, nên không ghi nguồn) */
+function slide(p,i,dau){const n=p.s?p.s.length:0,d=dau?`<p class="kt">${H(dau)}</p>`:'';if(i<n)return `<div class="kh">${d}${p.s[i]}</div>`;
+  const c=chia(p)[i-n],ngan=c.every(x=>gon(p.q[x]));return `<div class="kh">${d}<h2>${H(p.t)}</h2><ol class="kq${ngan?' ngan':''}">${c.map(x=>cau(p.q[x],x)).join('')}</ol></div>`}
+const buoc=r=>[...r.querySelectorAll('[data-h]')];
+/* tl = [[tên em, câu trả lời, đúng?]] hiện cùng đáp án */
+function bat(e,on,p,tl){e.classList.toggle('on',!!on);if(e.localName!=='li'||!p)return;const q=p.q[+e.dataset.i],a=dapAn(q),I=[...e.querySelectorAll('.tr ins,.vi ins')],m=I.length>1?a.split(' … '):[a];
+  I.forEach((x,j)=>x.textContent=on?m[j]||'':'');e.querySelectorAll('.op span').forEach((x,j)=>x.classList.toggle('dg',!!on&&j===q.a));const g=e.querySelector('.kgt');if(g)g.textContent=on?q.g.replace(/<[^>]+>/g,''):'';
+  e.querySelector('.tl').innerHTML=on&&tl&&tl.length?tl.map(([t,v,ok])=>`<span class="${ok?'y':'n'}"><b>${H(t)}</b>${v?`<span lang="en">${H(v)}</span>${ok?' ✓':' ✗'}`:'chưa trả lời'}</span>`).join(''):''}
+/* chấm câu gõ: bỏ qua hoa thường, dấu câu, khoảng trắng */
+const chuan=s=>String(s??'').toLowerCase().replace(/[’‘`]/g,"'").replace(/[.,!?;:"“”]/g,' ').replace(/\s+/g,' ').trim();
+const dung=(q,v)=>q.o?v!==''&&v!=null&&+v===q.a:q.a.some(x=>chuan(x)===chuan(v))||(!q.w&&q.a.some(x=>chuan(x).replace(/ \/ .*/,'')===chuan(v)));
+const chuTL=(q,v)=>v===''||v==null?'':q.o?q.o[v]:String(v).trim();
+const css=`.kh.kh{color:#1f2f2c;font:400 19px/1.5 'Open Sans',system-ui,sans-serif;text-align:left}.kh.kh *{box-sizing:border-box}.kh.kh :is(p,h2,h4,ol,li,table){margin:0;padding:0;text-indent:0;font-family:inherit}.kh.kh small{font-size:15.5px;color:#56625e}
+.kh.kh .kt{font-size:15.5px;font-weight:600;color:#a5431b}.kh.kh h2{font-size:28px;font-weight:700;line-height:1.25;color:#263a36;margin:2px 0 16px}.kh.kh strong{font-weight:700;color:#a5431b}
+.kh.kh .kg{display:inline-block;cursor:pointer;border-radius:7px}.kh.kh .kg>b{display:inline-block;min-width:3.4em;text-align:center;background:#263a36;color:#fff;border-radius:7px;font-weight:700;padding:0 .5em}.kh.kh .kg>em{display:none;font-style:normal;font-weight:700;color:#1c5a33;background:#d8ecdf;border-radius:7px;padding:0 .4em}.kh.kh .kg.on>b{display:none}.kh.kh .kg.on>em{display:inline-block}
+.kh.kh .ks{visibility:hidden;position:relative}.kh.kh .ks:not(.on):after{content:'';visibility:visible;position:absolute;inset:-2px 0;border:1.5px dashed #c5bfae;border-radius:9px;cursor:pointer}.kh.kh .ks.on{visibility:visible}.kh.kh .kw{border-radius:5px;cursor:pointer}.kh.kh .kw.on{background:#ffe08a;font-weight:700}
+.kh.kh .kct{margin:0 0 14px}.kh.kh .kct small{display:block;margin-bottom:3px}.kh.kh .kct p{display:flex;flex-wrap:wrap;gap:6px 26px}.kh.kh .kct span{position:relative;background:#fff;border:1.5px solid #cfc9ba;border-radius:9px;padding:4px 14px;font-weight:600;font-size:20px}.kh.kh .kct span+span:before{content:'+';position:absolute;left:-20px;top:4px;color:#56625e;font-weight:700}.kh.kh .kct .m{background:#ffe9dd;border-color:#eda983;color:#8f3310}
+.kh.kh .kmau{display:flex;flex-wrap:wrap;gap:4px 14px;background:#fff;border:1px solid #ddd8cb;border-radius:14px;padding:14px 20px 10px;margin:0 0 16px}.kh.kh .kmau>div{text-align:center}.kh.kh .kmau b{display:block;font-size:30px;font-weight:700;line-height:1.3}.kh.kh .kmau .m b{color:#a5431b}.kh.kh .kmau small{visibility:hidden}.kh.kh .kmau:has(.kla.on) small{visibility:visible}.kh.kh .kla{display:none}
+.kh.kh .kvd{margin:0 0 14px}.kh.kh .kvd p{padding:7px 0;font-size:23px;line-height:1.45}.kh.kh .kvd p+p{border-top:1px solid #ddd8cb}.kh.kh .kvd small{margin-left:14px;font-size:17px}
+.kh.kh .kthe{display:grid;gap:12px;margin:0 0 16px;grid-template-columns:repeat(2,minmax(0,1fr))}.kh.kh .kthe.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.kh.kh .kthe>div{background:#fff;border:1px solid #ddd8cb;border-radius:14px;padding:12px 16px 14px}.kh.kh .kthe h4{font-size:22px;font-weight:700;color:#263a36;line-height:1.4}.kh.kh .kthe>div>small{display:block;margin-bottom:4px}.kh.kh .kthe p{font-size:21px;padding-top:6px}
+.kh.kh .kb{border-collapse:separate;border-spacing:0;width:100%;background:#fff;border:1px solid #ddd8cb;border-radius:14px;overflow:hidden;margin:0 0 16px;table-layout:fixed}.kh.kh .kb :is(td,th){border:0;border-top:1px solid #e6e1d5;padding:6px 16px;text-align:left;font-size:20px;font-weight:400;background:none;color:inherit;width:auto}.kh.kh .kb tr:first-child>*{border-top:0;font-size:16px;font-weight:600;color:#56625e}
+.kh.kh .kn{border-left:4px solid #e08a5c;padding:3px 0 3px 14px;font-size:18px}.kh.kh .kd{background:#fff;border:1px solid #ddd8cb;border-radius:14px;padding:16px 20px;margin:0 0 16px;font-size:22px;line-height:1.7}
+.kh.kh .ksai>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:6px 22px;align-items:center;background:#fff;border:1px solid #ddd8cb;border-radius:13px;padding:11px 18px;margin-bottom:9px;cursor:pointer}.kh.kh .ksai .x{font-size:21px;color:#a02c1a}.kh.kh .ksai .x:before{content:'✗';margin-right:10px}.kh.kh .ksai .d{font-size:21px;color:#1c5a33}.kh.kh .ksai .d strong{color:inherit;background:#cfe9d8;border-radius:5px;padding:0 5px}
+.kh.kh .kdo>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:4px 22px;align-items:center;background:#fff;border:1px solid #ddd8cb;border-radius:13px;padding:11px 18px;margin-bottom:9px;font-size:21px;cursor:pointer}.kh.kh .kdo .d{color:#1c5a33}.kh.kh .kdo .d strong{color:inherit}
+.kh.kh .kq{list-style:none}.kh.kh .kq.ngan{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.kh.kh .kq li{background:#fff;border:1px solid #ddd8cb;border-radius:13px;padding:9px 16px 7px;margin-bottom:9px;cursor:pointer;list-style:none}.kh.kh .kq li:before{content:none}.kh.kh .kq li.kcu{opacity:.5}.kh.kh .kq p{font-size:20px;line-height:1.5}.kh.kh .kq p>b{color:#56625e;margin-right:4px}.kh.kh .tr{display:inline-block;min-width:5em;text-align:center;text-decoration:none;border-bottom:2.5px solid #263a36;line-height:1.3;margin:0 2px}.kh.kh ins{text-decoration:none;font-weight:700;color:#1c5a33}.kh.kh .kq .vi{min-height:1.5em;border-bottom:2px solid #cfc9ba}
+.kh.kh .op{display:grid;gap:4px 12px;margin-top:4px}.kh.kh .op.c4{grid-template-columns:repeat(4,minmax(0,1fr))}.kh.kh .op.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.kh.kh .op>span{border:1.5px solid transparent;border-radius:9px;padding:2px 9px;font-size:19px}.kh.kh .op i{font-style:normal;font-weight:700;color:#56625e;margin-right:8px}.kh.kh .op .dg{background:#d8ecdf;border-color:#2f7d4a;color:#1c5a33;font-weight:700}.kh.kh .op .dg i{color:inherit}
+.kh.kh .kq .kgt{min-height:1.5em;font-size:16.5px;color:#4e5b57}.kh.kh .tl{display:flex;flex-wrap:wrap;gap:3px 20px;font-size:17px}.kh.kh.co .tl{min-height:1.75em}.kh.kh .tl>span.y{color:#1c5a33}.kh.kh .tl>span.n{color:#a02c1a}.kh.kh .tl b{font-weight:600;color:#1f2f2c;border:1.5px solid #263a36;border-radius:99px;padding:0 10px;margin-right:7px;font-size:15px}
+@media(max-width:620px){.kh.kh{font-size:17px}.kh.kh h2{font-size:23px}.kh.kh .kthe,.kh.kh .kthe.c3,.kh.kh .ksai>div,.kh.kh .kdo>div,.kh.kh .kq.ngan{grid-template-columns:minmax(0,1fr)}.kh.kh .op.c4{grid-template-columns:1fr 1fr}.kh.kh .kvd p,.kh.kh .kd{font-size:19px}.kh.kh .kmau b{font-size:22px}.kh.kh .kvd small{display:block;margin:0}.kh.kh .kb :is(td,th){padding:6px 9px;font-size:17px}.kh.kh .kct span{font-size:17px;padding:3px 10px}}`;
+return {LO,H,so,chia,slide,buoc,bat,dung,chuTL,dapAn,css}})();
+
+/* KHO TÀI LIỆU TRONG CHẾ ĐỘ DẠY. Chèn sau kit/kho-ve.js, cuối cùng trong các phần của chế độ dạy. BẢN THỬ 26/12/2026, chưa trang nào dùng (thử: _xemthu/kho/).
+   Nút "Kho" (phím K) mở danh sách bên phải, chỉ giáo viên thấy: phần đã soạn cho buổi này, phần cùng chủ điểm với bài đang mở, tìm trong cả kho.
+     Chiếu   phần đó thay chỗ slide đang dạy, máy các em hiện theo ngay; "Về bài đang dạy" (Esc) quay lại đúng slide cũ
+     Giao    câu các em đã làm rồi (kể cả trong đề giao từ Ngân hàng đề) thì hỏi trước: chỉ giao câu mới và câu làm sai, hay giao cả; xem kit/so-cau.js
+             câu hỏi hiện trên máy từng em để tự làm, giáo viên thấy từng em làm tới đâu; "Chữa bài" (G) thu bài rồi chữa trên slide, mở câu nào thì hiện luôn câu trả lời của các em
+   Slide của kho nằm trong #pg (#app) nên kit/mirror.js chép sang máy các em như slide thường: các em không cần quyền đọc kho, và không nhận gì ngoài slide đang chiếu.
+   Câu giao đi trên đường "câu hỏi nhanh" có sẵn: mirror/<MÃ>/q {n,k:'kho',t,c:[{p,o}|{s,w}],end} (c[].n = số câu, chỉ có khi giao một phần) và up/<MÃ>/<uid>/q {n,v:[…],d}. Đáp án không gửi sang máy em. Không đổi luật Firestore hay Realtime Database.
+   Dữ liệu (chỉ giáo viên đọc được):  kho_banned/muc {i: JSON [chủ điểm…], bai: JSON {<bài>: {<bài tập>: '<chủ điểm>.<ý>'}}, muc: JSON {<bài>: trình độ}} · kho_banned/<chủ điểm> {d: JSON {<mã>: {s,q}}}
+     hw_review/bg {g: {<mã>: {id,lop,ngay,ten,P:[mã phần],at}}, h: {<LỚP>: {<mã phần>: ngày dạy}}, k: {<LỚP>: {<mã phần>: {d, r:{<uid>:[đúng,tổng]}, c: từng câu, xem kit/so-cau.js}}}} */
+(function(){
+const V=window.__KV,SC=window.__SC;if(!V||!SC)return;const H=V.H,mk=(t,id,c,h)=>{const e=document.createElement(t);if(id)e.id=id;if(c)e.className=c;e.innerHTML=h||'';return e},MS=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+
+/* ================= MÁY HỌC SINH: làm bài được giao từ kho ================= */
+if(!window.__TCH){const C=window.__CCS,M=window.__MIR;if(!C||!M)return;
+  document.head.appendChild(mk('style','','',`#khP{position:fixed;inset:0;z-index:81;overflow:auto;background:#f5f2e9;color:#1f2f2c;font:18px/1.55 'Open Sans',system-ui,sans-serif}#mrD #khP{top:48px}#khP *{box-sizing:border-box}#khP>div{max-width:780px;margin:0 auto;padding:22px 20px 40px}#khP .dau{position:sticky;top:0;z-index:2;background:#f5f2e9;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 16px;padding:8px 0 10px;margin-bottom:12px;border-bottom:1px solid #d3cdbd}#khP h2{margin:0;font:700 24px/1.3 'Open Sans',system-ui,sans-serif;color:#263a36}#khP .dau span{color:#56625e}#khP .dau time{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}#khP .dau time.z{color:#a02c1a}
+#khP ol{list-style:none;margin:0;padding:0;display:grid;gap:12px}#khP li{background:#fff;border:1px solid #ddd8cb;border-radius:14px;padding:14px 18px;list-style:none}#khP li:before{content:none}#khP li p{margin:0;font-size:20px;line-height:1.7;text-indent:0}#khP li p b{color:#56625e;margin-right:8px}#khP input{font:inherit;font-weight:600;color:#12456b;width:9em;max-width:100%;border:0;border-bottom:2.5px solid #263a36;background:#f3f7f5;border-radius:6px 6px 0 0;padding:2px 10px;text-align:center}#khP input.dai{display:block;width:100%;text-align:left;margin-top:6px;padding:8px 12px}#khP input:focus{outline:3px solid #ffb31a;outline-offset:1px}
+#khP .op{display:grid;gap:8px;margin-top:10px}#khP .op.ngan{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}#khP button{margin:0;font:inherit;cursor:pointer}#khP .op button{font-size:18.5px;text-align:left;color:inherit;background:#fff;border:1.5px solid #b9b3a2;border-radius:11px;padding:9px 15px}#khP .op .on{background:#263a36;border-color:#263a36;color:#fff}#khP .f{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:18px}#khP .f p{margin:0}#khP .f button{font-weight:700;font-size:19px;border:0;border-radius:12px;background:#263a36;color:#fff;padding:12px 30px}#khP .f .re{background:#e6e1d2;color:#263a36;font-size:17px;padding:11px 20px}#khP button:disabled{opacity:.6;cursor:default}#khP button:focus-visible{outline:3px solid #ffb31a;outline-offset:2px}@media(max-width:560px){#khP>div{padding:10px 12px 30px}#khP li{padding:12px 13px}#khP li p{font-size:18.5px}#khP h2{font-size:20px}}`));
+  let Q=null,E=null,P=null,t=0;const NHO='kho:em',co=x=>x!==''&&x!=null&&String(x).trim()!=='';
+  const gui=ngay=>{clearTimeout(t);t=setTimeout(()=>{try{sessionStorage.setItem(NHO,JSON.stringify(E))}catch(e){}M.up('q',E)},ngay?0:350)},dong=()=>{if(P){P.remove();P=null}};
+  const dem=()=>{if(!P)return;const n=E.v.filter(co).length;P.querySelector('.dau span').textContent=E.d?'Đã gửi':`Đã làm ${n}/${Q.c.length} câu`},gio=()=>{if(!P||!Q)return;const e=P.querySelector('time'),s=Q.end?Math.max(0,Math.ceil((Q.end-M.now())/1000)):0;e.textContent=!Q.end||E.d?'':s?MS(s):'Hết giờ';e.classList.toggle('z',!!Q.end&&!s)};setInterval(gio,500);
+  function ve(){const y=P?P.scrollTop:0;if(!P){P=mk('section','khP');P.setAttribute('aria-label','Bài thầy/cô giao');P.innerHTML='<div></div>';M.host().appendChild(P)}const L=!!E.d,w=P.firstChild;
+    w.innerHTML=`<div class="dau"><h2>${H(Q.t)}</h2><span role="status"></span><time></time></div><ol>${Q.c.map((c,i)=>{const so=`<b>${c.n||i+1}.</b>`;if(c.o)return `<li><p lang="en">${so}${H(c.p).replace(/____/g,'<span aria-label="chỗ trống">______</span>')}</p><div class="op ${c.o.every(x=>x.length<17)?'ngan':''}">${c.o.map((x,j)=>`<button type="button" lang="en" data-i="${i}" data-j="${j}" class="${E.v[i]===j?'on':''}" aria-pressed="${E.v[i]===j}" ${L?'disabled':''}>${H(x)}</button>`).join('')}</div></li>`;
+      const [a,b='']=c.s.split('____');return `<li><p>${so}<span lang="en">${H(a)}</span><input data-i="${i}" lang="en" class="${c.w?'dai':''}" aria-label="Câu ${c.n||i+1}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="${H(E.v[i]??'')}" ${L?'disabled':''}><span lang="en">${H(b)}</span></p></li>`}).join('')}</ol><div class="f">${L?'<p>Em chờ thầy/cô chữa bài nhé.</p><button type="button" class="re">Sửa lại</button>':'<button type="button" class="go">Gửi bài</button><p class="con"></p>'}</div>`;P.scrollTop=y;dem();gio();
+    const go=w.querySelector('.go');if(go)go.onclick=()=>{const k=E.v.findIndex(x=>!co(x));if(k>=0&&!go.hoi){go.hoi=1;go.textContent='Vẫn gửi';w.querySelector('.con').textContent=`Còn câu ${E.v.map((x,i)=>co(x)?0:Q.c[i].n||i+1).filter(Boolean).join(', ')} chưa làm.`;return}E.d=1;gui(1);ve();P.scrollTop=P.scrollHeight};else w.querySelector('.re').onclick=()=>{E.d=0;gui(1);ve()};
+    w.querySelectorAll('input').forEach(i=>{i.oninput=()=>{E.v[+i.dataset.i]=i.value;dem();gui()};i.onkeydown=e=>{if(e.key!=='Enter')return;e.preventDefault();const L=[...w.querySelectorAll('input')],n=L[L.indexOf(i)+1];if(n)n.focus();else if(go)go.focus()}});
+    w.querySelectorAll('.op button').forEach(b=>b.onclick=()=>{E.v[+b.dataset.i]=+b.dataset.j;b.parentElement.querySelectorAll('button').forEach(x=>{const o=x===b;x.classList.toggle('on',o);x.setAttribute('aria-pressed',o)});dem();gui(1)})}
+  const q0=C.q,h0=C.host,e0=C.end;C.q=v=>{if(!v||v.k!=='kho'){if(Q){Q=null;dong()}return q0(v)}if(Q&&Q.n===v.n){Q=v;return gio()}q0(null);Q=v;let o=null;try{o=JSON.parse(sessionStorage.getItem(NHO))}catch(e){}E=o&&o.n===v.n?o:{n:v.n,v:v.c.map(()=>''),d:0};dong();ve();gui(1);if(!E.d&&matchMedia('(pointer:fine)').matches){const i=P.querySelector('input');if(i)i.focus({preventScroll:true})}};
+  C.host=()=>{h0();if(P&&P.parentElement!==M.host())M.host().appendChild(P)};C.end=()=>{Q=null;dong();e0()};return}
+
+/* ================= GIÁO VIÊN ================= */
+const T=window.__TCH,X=window.__CCT;if(!X||!T.at)return;const bar=document.getElementById('tB'),OLD=typeof LES==='undefined',root=()=>document.querySelector(OLD?'#app':'#pg'),U=window.__HWLESSON,$=(s,e)=>(e||document).querySelector(s);
+const bo=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase(),hn=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`},vn=k=>k.split('-').reverse().slice(0,2).map(Number).join('/'),jp=s=>{try{return JSON.parse(s)}catch(e){return null}};
+const NHO='kho:'+U,S={mo:0,id:'',i:0,rv:{},q:'',lo:'',cd:1,gi:null,tl:{}};const goi=()=>({id:S.id,i:S.i,rv:S.rv,gi:S.gi,tl:S.tl}),luu=()=>{try{sessionStorage.setItem(NHO,JSON.stringify(goi()))}catch(e){}};
+/* tải lại trang giữa buổi (kit/mirror.js tự nối lại trong 2 phút, khoá tc:go): mở lại đúng slide kho, đúng bài đang giao */
+{const c=jp(sessionStorage.getItem(NHO+':cu')),o=jp(sessionStorage.getItem('tc:go'))&&c&&Date.now()-c.at<12e4?c.s:jp(sessionStorage.getItem(NHO));if(o)Object.assign(S,o)}
+/* dòng báo ngắn, chỉ giáo viên thấy (kho che mất bảng kết quả nên không dùng T.msg) */
+const tb=t=>{const o=document.getElementById('khT');if(o)o.remove();const d=mk('div','khT');d.setAttribute('role','status');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),4500)};
+let KHO=null,ND={},BG={g:{},h:{},k:{}},NHD={},loi='',dang=null;   // KHO: {cd:[chủ điểm], p:[phần], m:{mã: phần}, bai, muc}
+
+/* ---------- đọc kho ---------- */
+async function doc(){if(KHO||dang)return dang;return dang=(async()=>{try{const o=await T.doc('kho_banned','muc');if(!o){loi='Kho chưa có phần nào.';return}const L=jp(o.i)||[],p=L.flatMap(c=>c.p.map(x=>({...x,cd:c.id,cdT:c.ten,yT:(c.y.find(y=>y[0]===x.y)||[])[1]||'',tim:bo([x.t,V.LO[x.l],x.v,c.ten,c.tim,...(c.y.find(y=>y[0]===x.y)||[]).slice(1)].join(' '))})));
+    KHO={cd:L,p,m:Object.fromEntries(p.map((x,i)=>[x.id,Object.assign(x,{so:i})])),bai:(jp(o.bai)||{})[U]||{},muc:(jp(o.muc)||{})[U]||''};loi=''}catch(e){loi='Chưa đọc được kho. Kiểm tra mạng rồi mở lại.'}finally{dang=null}try{const [b,d]=await Promise.all(['bg','nhde'].map(x=>T.doc('hw_review',x)));BG={g:{},h:{},k:{},...(b||{})};NHD=d||{}}catch(e){}soM={t:0}})()}
+async function noiDung(id){const p=KHO.m[id];if(!p||p.s||p.q)return p;if(!ND[p.cd])ND[p.cd]=T.doc('kho_banned',p.cd).then(o=>jp(o&&o.d)||{});let d;try{d=(await ND[p.cd])[id]}catch(e){}if(!d){delete ND[p.cd];tb('Chưa tải được phần này. Kiểm tra mạng rồi bấm lại.');return null}return Object.assign(p,d)}
+/* kết quả đề giao về nhà: đọc thẳng bài làm của các em trong lớp, vì trang giáo viên có thể chưa mở lại từ lúc em làm xong */
+let kqT=0;async function napKQ(){const E=T.stu();if(!KHO||!E.length||Date.now()-kqT<6e4)return;kqT=Date.now();const G=Object.values(NHD.g||{}).filter(g=>g&&g.lop===ma()&&g.kieu==='nha'&&g.Q),can=new Set();G.forEach(g=>E.forEach(s=>{const z=(g.kq||{})[s.id];if((!g.em||g.em.includes(s.id))&&!(typeof z==='string'&&!z.includes('-')))can.add(SC.bo(g.id)+'|'+s.id)}));if(!can.size)return;
+  await Promise.all([...can].map(async k=>{const [b,u]=k.split('|');try{const [p,r]=await Promise.all([T.doc(b+'_progress',u),T.doc(b+'_review',u)]),w={raw:p?JSON.parse(p.data)||{}:{},ov:(r||{}).ov};G.forEach(g=>{if(SC.bo(g.id)!==b||(g.em&&!g.em.includes(u)))return;const z=SC.kqTu(w,g);if(z)(g.kq=g.kq||{})[u]=z})}catch(e){}}));soM={t:0};danh()}
+const ma=()=>T.wire().code,ghi=o=>{soM={t:0};for(const f in o){const L=BG[f]=BG[f]||{};for(const k in o[f])L[k]={...(L[k]||{}),...o[f][k]}}if(ma())T.note('hw_review','bg',o).catch(()=>{})};
+const daDay=id=>((BG.h||{})[ma()]||{})[id];
+/* câu nào các em đã làm rồi: mới = chưa em nào làm, sai = có em lần gần nhất làm sai (được giao lại), trung = còn lại */
+let soM={t:0};const khoK=id=>((KHO&&KHO.m[id])||{}).K||[],soE=()=>{if(Date.now()-soM.t>900||soM.m!==ma())soM={t:Date.now(),m:ma(),L:T.stu().map(s=>[s,SC.so(s.id,ma(),NHD,BG,[],khoK)])};return soM.L};
+const xetP=p=>{const E=soE(),st=khoK(p.id).map(k=>E.map(([s,m])=>[s,m.get(k)]).filter(x=>x[1])),L=f=>st.map((x,i)=>f(x)?i:-1).filter(i=>i>=0),sai=x=>x.some(y=>y[1].st===0);return {st,n:st.length,moi:L(x=>!x.length),sai:L(sai),trung:L(x=>x.length&&!sai(x))}};
+const tomE=t=>SC.gopEm(T.stu().map(s=>[s.short,SC.tom(t.st.map(y=>(y.find(z=>z[0].id===s.id)||[])[1]),t.n)||'chưa làm câu nào'])).map(x=>x+'.');
+/* bài giảng đã soạn cho buổi này: của lớp, ngày hôm nay hoặc buổi gần nhất sắp tới */
+const soan=()=>Object.values(BG.g||{}).filter(g=>g&&g.lop===ma()&&g.ngay>=hn()).sort((a,b)=>a.ngay<b.ngay?-1:a.ngay>b.ngay?1:(b.at||0)-(a.at||0))[0];
+/* ý mà một câu luyện: ghi sẵn theo bài tập (kho_banned/muc.bai), hoặc câu của đề soạn từ Ngân hàng đề thì nhận ra vì chính câu đó cũng nằm trong một phần của kho (T.khoaCau) */
+const yCua=k=>{const m=KHO.bai[k]||KHO.bai[k.split(':')[0]];if(m||!T.khoaCau)return m;const h=T.khoaCau(k),p=h&&KHO.p.find(p=>(p.K||[]).includes(h));return p?p.cd+'.'+p.y:''};
+/* chủ điểm của bài đang mở; trên slide có câu các em sai thì ưu tiên phần "Lỗi hay gặp" */
+function goiY(){const s=deck0(at0().i),ks=s?s.ks:[],D=new Map();ks.forEach(k=>{const m=yCua(k);if(m)D.set(m,(D.get(m)||0)+1)});if(!D.size)return null;const cd=[...D].sort((a,b)=>b[1]-a[1])[0][0],sai=ks.filter(k=>yCua(k)===cd&&T.stu().some(st=>T.read(st,k).s==='n')).length;return {cd,sai}}
+const THU={0:['qt','loi','lt','tc','kd'],1:['loi','qt','lt','tc','kd']};
+function loc(){const q=bo(S.q).split(/\s+/).filter(Boolean),G=goiY(),L=KHO.p.filter(p=>!S.lo||p.l===S.lo);if(q.length)return {L:L.filter(p=>q.every(w=>p.tim.includes(w))),G,tim:1};
+  if(G&&S.cd){const th=THU[G.sai?1:0];return {G,L:L.filter(p=>p.cd+'.'+p.y===G.cd).sort((a,b)=>(KHO.muc?(b.v===KHO.muc)-(a.v===KHO.muc):0)||th.indexOf(a.l)-th.indexOf(b.l)||a.so-b.so)}}return {L,G}}
+
+/* ---------- slide của kho ---------- */
+const at0=T.at,deck0=T.deck,go0=T.going,mo=()=>!!S.id&&!!KHO&&!!KHO.m[S.id],nay=()=>KHO.m[S.id];
+/* slide kho có số riêng để nét bút không lẫn với slide của bài; kit/chua.js không lưu slide kho vào bài của em */
+T.at=()=>mo()?{i:20000+nay().so*20+S.i,v:''}:at0();T.deck=i=>i>=20000?{l:deck0(at0().i).l,t:'Kho',ks:[],els:[]}:deck0(i);T.going=()=>!mo()&&go0();
+const sl=mk('section','khS'),coTL=()=>S.gi&&S.gi.id===S.id&&S.gi.ch,TL=p=>i=>coTL()&&(!S.gi.c||S.gi.c.includes(i))?T.stu().map(s=>{const r=S.tl[s.id],v=r?r.v[i]:'';return [s.short,V.chuTL(p.q[i],v),V.dung(p.q[i],v)]}):[];
+const khoa=()=>S.id+'|'+S.i,mo1=()=>S.rv[khoa()]||(S.rv[khoa()]=[]);
+function ve(){if(!mo()){if(document.body.classList.contains('khM')){document.body.classList.remove('khM');sl.remove();T.fit()}thanh();return}const p=nay(),r=root(),L=mo1();if(sl.parentElement!==r)r.appendChild(sl);
+  sl.innerHTML=V.slide(p,S.i,p.yT+' · '+V.LO[p.l]);if(coTL())sl.firstChild.classList.add('co');document.body.classList.add('khM');vua();scrollTo(0,0);thanh()}
+/* cỡ chữ tính lúc đã hiện hết đáp án, nên mở từng câu không làm slide tràn hay đổi cỡ. Máy các em chỉ nhận trạng thái sau cùng (kit/mirror.js gửi ở nhịp sau) */
+/* cửa sổ hẹp mà cột bên phải đang mở (chỗ còn lại dưới 760px): kit/teach.js để slide rộng hết cỡ, cột sẽ che mất phần phải. Slide kho thì thu lại cho vừa chỗ còn lại */
+const vuaCot=()=>{T.fit();const W=innerWidth-340;if(innerWidth<=760||W>=760||!document.body.classList.contains('tN'))return;const r=root(),H=innerHeight-56;for(let z=W/780;;z-=.04){z=Math.max(.7,z);r.style.zoom=z;r.style.width=W/z+'px';if(z>.7&&r.scrollHeight*z>H)continue;r.style.minHeight=H/z+'px';return}};
+let tu=false;function vua(){const p=nay(),L=mo1(),E=V.buoc(sl),g=S.gi&&S.gi.id===S.id&&S.gi.c;if(g){/* chỉ giao một phần câu: câu không giao thì mờ đi, lúc chữa thì hiện sẵn đáp án */const m=S.gi.mo=S.gi.mo||{},c=coTL();E.forEach((e,j)=>{if(e.localName!=='li'||g.includes(+e.dataset.i))return;e.classList.add('kcu');if(c&&!m[S.i]&&!L.includes(j))L.push(j)});if(c)m[S.i]=1}const b=(e,v)=>V.bat(e,v,p,v&&e.localName==='li'?TL(p)(+e.dataset.i):null);tu=true;E.forEach(e=>b(e,1));vuaCot();E.forEach((e,j)=>{if(!L.includes(j))b(e,0)});tu=false}
+addEventListener('tch-fit',()=>{if(!tu&&mo()&&sl.firstChild)vua()});
+function batBuoc(j,on){const E=V.buoc(sl),e=E[j];if(!e)return;const p=nay(),L=mo1(),k=L.indexOf(j);if(on&&k<0)L.push(j);if(!on&&k>=0)L.splice(k,1);V.bat(e,on,p,e.localName==='li'?TL(p)(+e.dataset.i):null);if(on){e.scrollIntoView({block:'nearest'});if(e.localName==='li')danhDau(+e.dataset.i)}luu();thanh()}
+/* câu mở đáp án trước lớp mà em chưa tự làm thì ghi là đã chữa chung, lần sau không coi là câu mới nữa. Gom lại rồi lưu một lần */
+let cc={},ccT=0;const cuK=id=>((BG.k||{})[ma()]||{})[id]||{d:hn(),r:{}},luuCC=()=>{clearTimeout(ccT);const o={},E=T.stu();if(ma()&&E.length)for(const id in cc){const z=khoK(id).map((_,i)=>cc[id].has(i)?'3':'-').join(''),k=cuK(id),c={...(k.c||{})};E.forEach(s=>c[s.id]=SC.ghep(c[s.id],hn(),z));o[id]={...k,c}}cc={};if(Object.keys(o).length)ghi({k:{[ma()]:o}})},
+  danhDau=i=>{if(!X.on())return;(cc[S.id]=cc[S.id]||new Set()).add(i);clearTimeout(ccT);ccT=setTimeout(luuCC,3500)};
+const conChe=()=>V.buoc(sl).map((e,j)=>j).filter(j=>!mo1().includes(j));
+const tiep=()=>{const c=conChe();if(c.length)return batBuoc(c[0],1);if(S.i<V.so(nay())-1)sang(1)},lui=()=>{const L=mo1();if(L.length)batBuoc(L[L.length-1],0);else if(S.i)sang(-1)};
+function sang(d){const n=S.i+d;if(n<0||n>=V.so(nay()))return;S.i=n;luu();ve()}
+async function chieu(id,giu){const p=await noiDung(id);if(!p)return;if(S.gi&&!S.gi.ch&&S.gi.id!==id)thu();if(at0().v)T.view('');if(!giu||S.id!==id){S.id=id;S.i=0}ve();luu();if(X.on()){ghi({h:{[ma()]:{[id]:hn()}}})}danh();const b=document.activeElement;if(b&&b.blur)b.blur()}
+function ve_bai(){if(!S.id)return;if(S.gi&&!S.gi.ch)thu();S.id='';ve();luu();danh()}
+
+/* ---------- giao bài ---------- */
+const dangGiao=()=>!!(S.gi&&!S.gi.ch);
+const cauG=g=>g.c||KHO.m[g.id].q.map((_,i)=>i),coTr=v=>v!==''&&v!=null&&String(v).trim()!=='';   // các câu đang giao, tính theo số thứ tự trong phần
+let tai=[];const phat=()=>{const g=S.gi,p=KHO.m[g.id];X.put('q',{n:g.n,k:'kho',t:p.t,...(g.end?{end:g.end}:{}),c:cauG(g).map(i=>{const q=p.q[i],n=g.c?{n:i+1}:{};return q.o?{p:q.q,o:q.o,...n}:{s:q.w?q.q+' ____':q.q,w:q.w?1:0,...n}})})};
+function nghe(){tai.forEach(f=>f&&f());tai=[];if(!S.gi||S.gi.ch||!X.on())return;const n=S.gi.n;tai=T.stu().map(s=>X.hear(s.id,'q',v=>{if(!v||!S.gi||v.n!==n||S.gi.ch)return;const f=KHO.m[S.gi.id].q.map(()=>'');cauG(S.gi).forEach((i,j)=>f[i]=(v.v||[])[j]??'');S.tl[s.id]={v:f,d:v.d};luu();danh();thanh()}))}
+/* c: bỏ trống = soát câu trùng trước, null = giao cả phần, [số câu] = chỉ giao những câu đó */
+async function giao(id,c){if(!X.on())return tb('Bấm “Bắt đầu dạy” ở thanh dưới trước, rồi mới giao bài được.');const p=await noiDung(id);if(!p||!p.q)return;luuCC();if(c===undefined){const t=xetP(p);if(t.trung.length)return hoiGiao(p,t)}
+  S.gi={id,n:Date.now(),ch:0,end:0,c:c||null};S.tl={};for(let i=0;i<V.so(p);i++)delete S.rv[id+'|'+i];phat();nghe();await chieu(id)}
+/* các em đã làm phần này rồi: hỏi trước khi giao, chỉ giáo viên thấy */
+const dongH=()=>{const o=$('#khH');if(o)o.remove()};
+function hoiGiao(p,t){dongH();const con=[...t.moi,...t.sai].sort((a,b)=>a-b),cc3=t.trung.every(i=>t.st[i].every(y=>y[1].st===3)),ten=t.moi.length&&t.sai.length?'câu mới và câu làm sai':t.sai.length?'câu làm sai':'câu mới',d=mk('div','khH','',`<h3 id="khHt">${con.length?`${t.trung.length}/${t.n} câu trong phần này ${cc3?'đã chữa trên lớp':'các em đã làm rồi'}`:cc3?'Phần này đã chữa hết trên lớp':'Các em đã làm hết phần này rồi'}</h3><p>${tomE(t).map(H).join('<br>')}</p><div>${con.length?`<button type="button" class="kgo" data-v="con">Chỉ giao ${con.length} ${ten}</button>`:''}<button type="button" data-v="het">${con.length?`Giao cả ${t.n} câu`:'Vẫn giao lại'}</button><button type="button" data-v="">Thôi</button></div>`);
+  d.setAttribute('role','dialog');d.setAttribute('aria-labelledby','khHt');document.body.appendChild(d);d.onclick=e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();const v=b.dataset.v;dongH();if(v)giao(p.id,v==='con'?con:null)};$('button',d).focus({preventScroll:true})}
+/* giáo viên mở câu hỏi nhanh, bảng con hay khởi động trong lúc đang giao: việc mới thay chỗ, bài giao từ kho coi như thu lại */
+{const p0=X.put;X.put=(k,v)=>{if(k==='q'&&v&&v.k!=='kho'&&dangGiao()){tai.forEach(f=>f&&f());tai=[];S.gi=null;S.tl={};luu();setTimeout(()=>{thanh();danh()})}return p0(k,v)}}
+/* thu bài: các em về lại slide của giáo viên */
+function thu(){X.put('q',null);tai.forEach(f=>f&&f());tai=[];S.gi=null;S.tl={};luu()}
+function chua(){const g=S.gi;if(!g||g.ch)return;g.ch=1;X.put('q',null);tai.forEach(f=>f&&f());tai=[];const p=KHO.m[g.id],L=cauG(g),r={},c={...(cuK(g.id).c||{})};T.stu().forEach(s=>{const t=S.tl[s.id];if(!t)return;r[s.id]=[L.filter(i=>V.dung(p.q[i],t.v[i])).length,L.length];c[s.id]=SC.ghep(c[s.id],hn(),p.q.map((q,i)=>!L.includes(i)||!coTr(t.v[i])?'-':V.dung(q,t.v[i])?'1':'0').join(''))});if(Object.keys(r).length)ghi({k:{[ma()]:{[g.id]:{d:hn(),r,c}}}});if(S.id!==g.id){S.id=g.id}S.i=0;ve();luu();danh()}
+const gioC=()=>S.gi&&S.gi.end?Math.max(0,Math.ceil((S.gi.end-X.now())/1000)):0;let keu=0;setInterval(()=>{if(!S.gi||S.gi.ch||!S.gi.end)return;const e=$('#khB time');if(e)e.textContent=gioC()?MS(gioC()):'Hết giờ';const t=$('#khO .kck');if(t)t.textContent=gioC()?MS(gioC()):'Hết giờ';if(!gioC()&&keu!==S.gi.n){keu=S.gi.n;T.ding()}},500);
+async function noiLai(){if(!KHO||!S.id)return;if(!KHO.m[S.id]){S.id='';return}if(!await noiDung(S.id))return;ve();if(dangGiao()&&X.on()&&await noiDung(S.gi.id)){phat();nghe()}danh()}
+addEventListener('cc-re',noiLai);
+addEventListener('tch-end',()=>{luuCC();dongH();try{sessionStorage.setItem(NHO+':cu',JSON.stringify({at:Date.now(),s:goi()}))}catch(e){}tai.forEach(f=>f&&f());tai=[];S.gi=null;S.tl={};S.id='';if(KHO)ve();luu();danh()});
+
+/* ---------- thanh nút dưới cùng ---------- */
+const nutK=mk('button','khN','','📚 <em>Kho</em>');nutK.type='button';nutK.title='Kho tài liệu (phím K)';bar.insertBefore(nutK,$('[data-mir]',bar)||$('[data-a=panel]',bar));const khB=mk('span','khB');bar.insertBefore(khB,bar.firstChild);
+function thanh(){const on=mo();khB.hidden=!on;if(!on){document.body.classList.remove('khG');$('[data-a=rev1]',bar).disabled=$('[data-a=revA]',bar).disabled=$('[data-a=hide]',bar).disabled=!deck0(at0().i).ks.length;return}const p=nay(),n=V.so(p),g=S.gi&&S.gi.id===S.id?S.gi:null,D=g&&!g.ch,L=T.stu(),x=L.filter(s=>(S.tl[s.id]||{}).d).length;
+  khB.innerHTML=`<button type="button" data-kh="ve" title="Phím Esc">↩ <em>Về </em>bài đang dạy</button><button type="button" data-kh="-" aria-label="Slide trước" ${S.i?'':'disabled'}>◀</button><b>${H(p.t)}${n>1?` · ${S.i+1}/${n}`:''}</b><button type="button" data-kh="+" aria-label="Slide sau" ${S.i<n-1?'':'disabled'}>▶</button>${D?`<button type="button" class="kgo" data-kh="chua">🖍 Chữa bài (${x}/${L.length}<em> đã gửi</em>)</button><time>${g.end?gioC()?MS(gioC()):'Hết giờ':''}</time>`:p.q&&!(g&&g.ch)?'<button type="button" class="kgo" data-kh="giao">✍️ Giao<em> cho các em</em></button>':''}`;
+  document.body.classList.toggle('khG',!!D);const c=conChe().length;$('[data-a=rev1]',bar).disabled=D||!c;$('[data-a=revA]',bar).disabled=D||!c;$('[data-a=hide]',bar).disabled=D||!mo1().length}
+khB.onclick=e=>{const b=e.target.closest('[data-kh]');if(!b)return;e.stopPropagation();const k=b.dataset.kh;b.blur();if(k==='ve')ve_bai();else if(k==='giao')giao(S.id);else if(k==='chua')chua();else sang(k==='+'?1:-1)};
+bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!mo())return;const a=b.dataset.a;if(!/^(rev1|revA|hide)$/.test(a||''))return;e.stopImmediatePropagation();b.blur();if(dangGiao())return;if(a==='rev1')tiep();else if(a==='revA')conChe().forEach(j=>batBuoc(j,1));else [...mo1()].forEach(j=>batBuoc(j,0))},true);
+sl.addEventListener('click',e=>{if(dangGiao()||String(getSelection()).trim())return;const h=e.target.closest('[data-h]')||((e.target.closest('.ksai>div,.kdo>div,.kmau')||sl.parentElement.closest('x-khong')||{querySelector:()=>null}).querySelector('[data-h]'));if(!h||!sl.contains(h))return;const j=V.buoc(sl).indexOf(h);batBuoc(j,!mo1().includes(j))});
+
+/* ---------- danh sách bên phải ---------- */
+const O=mk('aside','khO','','<div class="dau"><h2>Kho tài liệu</h2><button type="button" data-o="x" aria-label="Đóng kho">✕</button></div><div class="tk"><input type="text" placeholder="Tìm: the more, so sanh nhat" aria-label="Tìm trong kho" autocomplete="off" spellcheck="false"><div class="cs"></div></div><div class="ds" tabindex="-1"></div><p class="ph">K: mở, đóng kho · Phím cách: hiện tiếp · Esc: về bài đang dạy</p>');O.setAttribute('aria-label','Kho tài liệu');O.hidden=true;document.body.appendChild(O);const oQ=$('input',O),oF=$('.cs',O),oD=$('.ds',O);let tuMo=false;
+async function mo_(v){if(v===undefined)v=!S.mo;S.mo=v?1:0;const N=()=>document.body.classList.contains('tN'),nP=$('[data-a=panel]',bar);
+  /* bảng kết quả đang ẩn thì mở cột đó ra cho kho đứng, đóng kho thì ẩn lại */
+  if(v&&!N()&&innerWidth>760){tuMo=true;O.hidden=true;nP.click()}else if(!v&&tuMo){tuMo=false;if(N())nP.click()}O.hidden=!v;nutK.classList.toggle('on',!!v);nutK.setAttribute('aria-expanded',!!v);if(!v){if(O.contains(document.activeElement))document.activeElement.blur();return}
+  S.cd=1;S.q=oQ.value='';if(!KHO){oD.innerHTML='<p class="rg">Đang mở kho…</p>'}oQ.focus({preventScroll:true});await doc();danh();napKQ()}
+const kqua=t=>T.stu().map(s=>{const x=SC.dung(t.st.map(y=>(y.find(z=>z[0].id===s.id)||[])[1]),t.n);return x?`${H(s.short)} ${x}`:''}).filter(Boolean).join(', ');
+const hang=(p,c)=>{const d=daDay(p.id),x=p.k?xetP(p):0,kq=x?kqua(x):'',lam0=x&&!kq?x.n-x.moi.length:0,on=p.id===S.id,lam=S.gi&&!S.gi.ch&&S.gi.id===p.id;return `<div class="h${on?' n':''}"><div><b>${H(p.t)}</b><small>${[V.LO[p.l],c?'':p.yT,p.v,p.n].filter(Boolean).map(H).join(' · ')}</small></div><div class="nt">${lam?'<span>đang giao</span>':`${p.k?`<button type="button" data-g="${p.id}">Giao</button>`:''}<button type="button" data-c="${p.id}" ${on?'disabled':''}>${on?'Đang chiếu':'Chiếu'}</button>`}</div>${d||kq?`<small class="d">✓ ${[d?`đã dạy ${d===hn()?'hôm nay':vn(d)}`:'đã làm trong đề khác',kq].filter(Boolean).join('. ')}</small>`:''}${lam0?`<small class="d l">đã dùng ${lam0===x.n?'hết câu của phần này':`${lam0}/${x.n} câu`}</small>`:''}</div>`};
+function danh(){if(!S.mo||O.hidden)return;if(!KHO){oD.innerHTML=`<p class="rg">${H(loi||'Đang mở kho…')}</p>`;oF.innerHTML='';return}
+  const g=dangGiao()?S.gi:null,{L,G,tim}=loc(),yT=G&&(KHO.cd.find(c=>c.id===G.cd.split('.')[0])||{y:[]}).y.find(y=>y[0]===G.cd.split('.')[1]);
+  oF.innerHTML=(G&&S.cd&&!tim?`<button type="button" data-cd aria-pressed="true" aria-label="Bỏ lọc theo chủ điểm của bài đang mở">${H(yT?yT[1]:'')} ✕</button>`:'')+Object.entries(V.LO).filter(([k])=>KHO.p.some(p=>p.l===k)).map(([k,t])=>`<button type="button" data-lo="${k}" aria-pressed="${S.lo===k}">${t}</button>`).join('');
+  const h=[];if(g){const p=KHO.m[g.id];h.push(`<h3>Các em đang làm: ${H(p.t)}</h3><div class="gi"><p><span class="kck">${g.end?gioC()?MS(gioC()):'Hết giờ':'Không tính giờ'}</span>${g.end?'<button type="button" data-tg="1">＋1 phút</button>':[2,3,5,10].map(m=>`<button type="button" data-tg="${m}">${m} phút</button>`).join('')}</p>${T.stu().map(s=>{const r=S.tl[s.id],n=r?r.v.filter(coTr).length:0;return `<div class="em"><b>${H(s.short)}</b> <small>${!r?'chưa mở bài':r.d?'đã gửi':`đang làm, ${n}/${cauG(g).length} câu`}</small><div class="o">${cauG(g).map(i=>{const q=p.q[i],v=r?r.v[i]:'',c=coTr(v);return `<i class="${!c?'':V.dung(q,v)?'y':r.d||q.o?'n':'w'}" title="${H(V.chuTL(q,v))}">${i+1}</i>`}).join('')}</div></div>`}).join('')}<button type="button" class="kgo" data-chua>Chữa bài</button></div>`)}
+  const B=soan(),coB=B&&!tim&&!S.lo;if(coB){const P=B.P.map(i=>KHO.m[i]).filter(Boolean);h.push(`<h3>Đã soạn cho buổi ${B.ngay===hn()?'hôm nay':vn(B.ngay)}<small>${P.reduce((a,p)=>a+p.p,0)} phút</small></h3>${P.map(p=>hang(p)).join('')}`)}
+  if(G&&S.cd&&!tim)h.push(`<h3>Cùng chủ điểm với bài đang mở${G.sai?`<small>${G.sai} câu các em sai</small>`:''}</h3>${L.filter(p=>!coB||!B.P.includes(p.id)).map(p=>hang(p,1)).join('')||'<p class="rg">Chưa có phần nào khác.</p>'}`);
+  else if(tim)h.push(`<h3>${L.length} phần khớp</h3>${L.map(p=>hang(p)).join('')||'<p class="rg">Chưa có phần nào khớp. Thử tên chủ điểm, hoặc bỏ bớt chữ.</p>'}`);
+  else KHO.cd.forEach(c=>c.y.forEach(y=>{const M=L.filter(p=>p.cd===c.id&&p.y===y[0]);if(M.length)h.push(`<h3>${H(y[1])}<small>${H(c.ten)}</small></h3>${M.map(p=>hang(p,1)).join('')}`)}));
+  const y=oD.scrollTop;oD.innerHTML=h.join('');oD.scrollTop=y}
+nutK.onclick=e=>{e.stopPropagation();nutK.blur();mo_()};
+O.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.o==='x')return mo_(0);if('cd' in d)S.cd=0;else if(d.lo)S.lo=S.lo===d.lo?'':d.lo;else if(d.c)return chieu(d.c);else if(d.g)return giao(d.g);else if('chua' in d)return chua();else if(d.tg){S.gi.end=Math.max(X.now(),S.gi.end||0)+d.tg*6e4;keu=0;phat();luu();thanh()}danh()};
+oQ.oninput=()=>{S.q=oQ.value;danh();oD.scrollTop=0};oQ.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();mo_(0)}else if(e.key==='Enter'){e.preventDefault();const p=KHO&&loc().L[0];if(p)chieu(p.id)}};
+/* đổi slide trong bài thì gợi ý đổi theo; em làm thêm câu thì cập nhật, nhưng không giật danh sách khi đang rê chuột trong kho */
+let iC=-1;addEventListener('tch-fit',()=>{if(S.mo&&!O.hidden&&innerWidth>760&&!document.body.classList.contains('tN')){tuMo=false;setTimeout(()=>mo_(0))}if(mo()){if(at0().v)setTimeout(ve_bai);return}const i=at0().i;if(i!==iC){iC=i;S.cd=1;danh()}});
+
+/* ---------- phím ---------- */
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||(e.target.matches&&e.target.matches('input,textarea,select,[contenteditable]')))return;const k=e.key,ch=f=>{e.preventDefault();e.stopImmediatePropagation();f()};if($('#khH')){if(k==='Escape')ch(dongH);else e.stopImmediatePropagation();return}
+  if(k==='k'||k==='K')return ch(()=>mo_());if(!mo()){if(k==='Escape'&&S.mo&&!$('dialog[open],#tGio,#ccW'))ch(()=>mo_(0));return}
+  if(k===' '&&!(e.target.matches&&e.target.matches('button:focus-visible')))ch(()=>{if(!e.repeat&&!dangGiao())e.shiftKey?lui():tiep()});else if(k==='ArrowRight'||k==='PageDown')ch(()=>sang(1));else if(k==='ArrowLeft'||k==='PageUp')ch(()=>sang(-1));else if(k==='Escape')ch(ve_bai);else if(k==='g'||k==='G')ch(()=>{if(dangGiao())chua();else if(nay().q)giao(S.id)})},true);
+let lopT='';addEventListener('tch-class',()=>doc().then(()=>{noiLai();danh();napKQ()}));addEventListener('tch-join',()=>{const m=ma();if(lopT&&m!==lopT){S.id='';S.gi=null;S.tl={};if(KHO)ve();danh()}lopT=m||lopT});
+
+document.head.appendChild(mk('style','','',`#khO[hidden]{display:none}#khO{position:fixed;top:0;right:0;bottom:56px;width:340px;z-index:68;box-sizing:border-box;display:flex;flex-direction:column;background:#fff;border-left:1px solid #ddd8cb;color:#1f2f2c;font:15px/1.45 system-ui,sans-serif}#khO *{box-sizing:border-box}#khO :is(p,h2,h3){margin:0;text-indent:0}#khO button{font:600 13.5px/1.2 system-ui,sans-serif;color:#263a36;background:#fff;border:1px solid #b9b3a2;border-radius:9px;padding:8px 11px;cursor:pointer;white-space:nowrap}#khO button:hover{background:#f3efe4}#khO button:disabled{border-color:transparent;background:none;color:#1c5a33;cursor:default}#khO :is(button,input):focus-visible{outline:3px solid #ffb31a;outline-offset:1px}
+#khO .dau{display:flex;align-items:center;padding:10px 10px 6px 16px}#khO h2{flex:1;font:700 18px/1.3 system-ui,sans-serif;color:#263a36}#khO .dau button{border:0;padding:8px 11px;font-size:15px}#khO .tk{padding:0 16px 12px;border-bottom:1px solid #e6e1d5}#khO input{width:100%;font:15px system-ui,sans-serif;color:inherit;border:1px solid #b9b3a2;border-radius:9px;padding:9px 12px;background:#fff}#khO .cs{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}#khO .cs button{padding:6px 10px;font-weight:500}#khO .cs [aria-pressed=true]{background:#263a36;border-color:#263a36;color:#fff}
+#khO .ds{flex:1;overflow:auto;padding:0 16px 20px;outline:0}#khO h3{font:700 14.5px/1.35 system-ui,sans-serif;color:#263a36;padding:15px 0 6px;display:flex;justify-content:space-between;gap:10px}#khO h3 small{font-weight:500;white-space:nowrap}#khO small{font-size:13px;color:#56625e}#khO .h{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 0;border-top:1px solid #ece7db}#khO .h b{display:block;font-weight:600}#khO .h small{display:block}#khO .h .d{color:#1c5a33;grid-column:1/-1;margin-top:-5px}#khO .h .d.l{color:#8a5a00}#khO .n{background:#eef3f0;margin:0 -16px;padding-left:16px;padding-right:16px}#khO .nt{display:flex;gap:6px}#khO .nt span{color:#8a5a00;font-weight:600;font-size:13px}#khO .rg{color:#56625e;padding:12px 0}#khO .ph{border-top:1px solid #e6e1d5;padding:8px 16px;font-size:12.5px;color:#56625e}
+#khO .gi{border:1px solid #ddd8cb;background:#faf8f2;border-radius:12px;padding:10px 12px}#khO .gi>p{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:6px}#khO .gi>p button{padding:5px 9px;font-weight:500}#khO .kck{font-weight:700;margin-right:auto;font-variant-numeric:tabular-nums}#khO .em{padding:6px 0;border-top:1px solid #e6e1d5}#khO .em .o{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}#khO .em i{font:700 12.5px/22px system-ui,sans-serif;min-width:24px;text-align:center;border-radius:6px;background:#e9e4d6;color:#56625e}#khO .em .y{background:#1f7a45;color:#fff}#khO .em .w{background:#cfe0ea;color:#1d4b66}#khO .em .n{background:#b8352a;color:#fff;margin:0;padding:0}#khO .kgo{width:100%;background:#1f7a45;border-color:#1f7a45;color:#fff;padding:10px;font-size:14.5px}#khO .kgo:hover{background:#1a6a3b}
+#khH{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);z-index:91;width:min(470px,calc(100vw - 24px));box-sizing:border-box;background:#fff;color:#1f2f2c;border:1px solid #ddd8cb;border-radius:16px;box-shadow:0 14px 40px #0005;padding:16px 18px;font:15.5px/1.55 system-ui,sans-serif}#khH h3{margin:0 0 4px;font:700 17px/1.35 system-ui,sans-serif;color:#7d5600}#khH p{margin:0 0 14px;text-indent:0}#khH div{display:flex;flex-wrap:wrap;gap:8px}#khH button{margin:0;font:600 14.5px/1.2 system-ui,sans-serif;color:#263a36;background:#fff;border:1px solid #b9b3a2;border-radius:10px;padding:10px 14px;cursor:pointer}#khH .kgo{background:#1f7a45;border-color:#1f7a45;color:#fff}#khH button:focus-visible{outline:3px solid #ffb31a;outline-offset:2px}
+#khT{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);z-index:90;background:#263a36;color:#fff;border-radius:12px;padding:11px 18px;font:600 15px/1.4 system-ui,sans-serif;max-width:min(520px,90vw)}#tB #khN.on{background:#fff;color:#1d2a33}#khB{flex:none;display:flex;align-items:center;gap:6px}#khB[hidden]{display:none}#khB b{min-width:90px;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 4px}#khB time{font-variant-numeric:tabular-nums;font-weight:700}#tB #khB .kgo{background:#1f7a45}body.khM #tB>[data-a=prev],body.khM #tB>[data-a=next],body.khM #tB>[data-a=pick],body.khM #tB>.no,body.khM #tB>[data-mir],body.khG #tB>[data-a=rev1],body.khG #tB>[data-a=revA],body.khG #tB>[data-a=hide]{display:none}#tB.g1 #khB b{max-width:190px}#tB.g2 #khB b,#tB.g3 #khB b{max-width:120px}
+@media(max-width:760px){#khO{width:100%;top:38%}}`));
+document.getElementById('tCss').textContent+=`\nbody.khM #pg>:not(#khS),body.khM #app>:not(#khS){display:none!important}body.khM #pg,body.khM #app{background:#f5f2e9;padding:22px 34px 20px}#khS{display:none}body.khM #khS{display:block}#khS [data-h]{cursor:pointer}${V.css}`;
+window.__KHO={S,chieu,giao,chua,ve:ve_bai,mo:mo_,doc,kho:()=>KHO,bg:()=>BG};thanh();
+})();
+
+</script>
+</body>
 </html>
