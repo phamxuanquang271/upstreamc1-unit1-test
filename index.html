@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi">
-<head><script id="vchk">(function(){var V='20261225220113';window.__BUILD=V;
+<head><script id="vchk">(function(){var V='20261226133949';window.__BUILD=V;
 if(location.protocol==='file:')return;
 var K='vchk:'+location.pathname,top=window.top===window,last=Date.now(),shown=false;
 function get(){var u=new URL('version.json',location.href);u.searchParams.set('t',Date.now());
@@ -610,13 +610,13 @@ if(CFG.where==='reading'){
   const put=()=>document.body.appendChild(fab);document.body?put():addEventListener('DOMContentLoaded',put);
 }
 })();
-window.__VG={"key": "u1t:voc", "audio": "u1t-vocab-audio.js?v=20261225220113", "names": {"ut": "Test Unit 1 · Từ vựng & Ngữ pháp"}, "test": false};
+window.__VG={"key": "u1t:voc", "audio": "u1t-vocab-audio.js?v=20261226133949", "names": {"ut": "Test Unit 1 · Từ vựng & Ngữ pháp"}, "test": false};
 window.__VOCW=[];
 window.__VOCQ={};
 /* ======================================================================
    TỪ VỰNG BẮT BUỘC TRƯỚC MỖI PHẦN (Upstream companion)
    Cấu hình (build_unit.py chèn trước script chính):
-     window.__VG = {key:'u2:voc', audio:'unit2-vocab-audio.js?v=20261225220113', names:{leadin:'Lead-in',...}}
+     window.__VG = {key:'u2:voc', audio:'unit2-vocab-audio.js?v=20261226133949', names:{leadin:'Lead-in',...}}
      window.__VOCW = [{id,s,t,pos,vi,en,ex,tr,x,hl?}, ...]   (s = id phần)
    Mỗi phần chỉ mở khi mọi từ của phần đó được đánh dấu "Đã thuộc".
    Lưu: localStorage[key] = {k:{id:1}} (đồng bộ cùng tiến độ).
@@ -2260,6 +2260,8 @@ paint();
    - hết giờ thì tự nộp; tải lại trang vẫn giữ giờ bắt đầu (lưu trong 'pt', đồng bộ cùng tài khoản);
    - nộp xong: chấm cả test, mỗi câu 2 điểm (thang 100), hiện điểm từng phần + thời gian làm. */
 (()=>{
+/* đề có dòng thứ hai (câu cho sẵn phần đầu, từ phải dùng) thì xuống dòng ở cả máy em lẫn màn dạy; chỉ có ở một bên thì chữ xuống dòng khác nhau, nét bút lệch khỏi chữ */
+{const c=document.createElement('style');c.textContent='#app .qt{white-space:pre-line}';document.head.appendChild(c)}
 if(/[?&]teach=/.test(location.search))return;   // chế độ dạy: giáo viên xem đề tự do, không đồng hồ
 const PT=window.__PT||{},SECS_=(window.UNIT&&window.UNIT.sections)||[];
 const css=document.createElement('style');css.textContent=`
@@ -3022,7 +3024,7 @@ if(T&&T.wire){
     c.setAttribute('data-m',id(n));if(!n.getClientRects().length&&getComputedStyle(n).display==='none')return c;
     if(n.localName!=='textarea')for(const k of n.childNodes){const x=copy(k);if(x)c.appendChild(x)}return c}
   const page=()=>{const p=document.getElementById('tP'),side=document.body.classList.contains('tN')&&p?p.offsetWidth:0;
-    put('page',{i:T.at().i,h:copy(root()).outerHTML,c:document.body.className.replace(/\btN\b/,''),w:innerWidth,H:innerHeight-56,W:innerWidth-(side<innerWidth?side:0)});vals();scr()};
+    put('page',{i:T.at().i,h:copy(root()).outerHTML,c:document.body.className.replace(/\btN\b/,''),w:innerWidth,H:innerHeight-56,W:innerWidth-(side<innerWidth?side:0)});vals();scr();ink()};
   const F='input,textarea,select',vals=()=>{const o={};root().querySelectorAll(F).forEach(e=>{if(e.getClientRects().length)o[id(e)]=/checkbox|radio/.test(e.type)?e.checked:e.value});put('val',o);caret()};
   const caret=()=>{const e=document.activeElement;let s=null,z=null;if(!e||!e.matches(F)||!root().contains(e))return put('act',null);try{s=e.selectionStart;z=e.selectionEnd}catch(x){}put('act',{m:id(e),s,e:z})};
   const scr=()=>{const m=document.documentElement.scrollHeight-innerHeight;put('scr',{y:m>0?+(scrollY/m).toFixed(4):0,p:[...root().querySelectorAll('[data-pane]')].map(e=>[id(e),+(e.scrollTop/Math.max(1,e.scrollHeight-e.clientHeight)).toFixed(4)])})};
