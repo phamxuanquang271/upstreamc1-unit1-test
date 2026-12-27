@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi">
-<head><script id="vchk">(function(){var V='20261227110637';window.__BUILD=V;
+<head><script id="vchk">(function(){var V='20261227111231';window.__BUILD=V;
 if(location.protocol==='file:')return;
 var K='vchk:'+location.pathname,top=window.top===window,last=Date.now(),shown=false;
 function get(){var u=new URL('version.json',location.href);u.searchParams.set('t',Date.now());
@@ -610,13 +610,13 @@ if(CFG.where==='reading'){
   const put=()=>document.body.appendChild(fab);document.body?put():addEventListener('DOMContentLoaded',put);
 }
 })();
-window.__VG={"key": "u1t:voc", "audio": "u1t-vocab-audio.js?v=20261227110637", "names": {"ut": "Test Unit 1 · Từ vựng & Ngữ pháp"}, "test": false};
+window.__VG={"key": "u1t:voc", "audio": "u1t-vocab-audio.js?v=20261227111231", "names": {"ut": "Test Unit 1 · Từ vựng & Ngữ pháp"}, "test": false};
 window.__VOCW=[];
 window.__VOCQ={};
 /* ======================================================================
    TỪ VỰNG BẮT BUỘC TRƯỚC MỖI PHẦN (Upstream companion)
    Cấu hình (build_unit.py chèn trước script chính):
-     window.__VG = {key:'u2:voc', audio:'unit2-vocab-audio.js?v=20261227110637', names:{leadin:'Lead-in',...}}
+     window.__VG = {key:'u2:voc', audio:'unit2-vocab-audio.js?v=20261227111231', names:{leadin:'Lead-in',...}}
      window.__VOCW = [{id,s,t,pos,vi,en,ex,tr,x,hl?}, ...]   (s = id phần)
    Mỗi phần chỉ mở khi mọi từ của phần đó được đánh dấu "Đã thuộc".
    Lưu: localStorage[key] = {k:{id:1}} (đồng bộ cùng tiến độ).
@@ -4051,7 +4051,7 @@ const di=()=>{if(!song||tat()||!an())return ve0();if(ten===null){ten=document.ti
 async function vao(){await Promise.race([mo(),new Promise(r=>setTimeout(r,400))]);if(!song||tat())return;const L='Đang học: rời khỏi trang này là chuông báo động kêu.';san()?nhan(L,7000):nhan(L+' Em chạm vào đây nhé.')}
 ['pointerup','touchend','click','keydown'].forEach(k=>addEventListener(k,()=>{if(song&&!san())mo()},{capture:true,passive:true}));
 document.addEventListener('visibilitychange',di);addEventListener('pagehide',ve0);
-setInterval(()=>{const v=!!window.__LIVE;if(nho&&nho.cho&&san())giau();if(v===song)return;song=v;if(v){vao();di()}else{ve0();giau();if(C)C.suspend().catch(()=>{})}},500);
+setInterval(()=>{const v=!!window.__LIVE;if(nho&&nho.cho&&san())giau();if(nho&&!nho.hidden){const m=document.querySelector('#mrD[open]');if(m&&nho.parentElement!==m)m.appendChild(nho)}/* khung slide mở sau lời nhắc thì che mất nó, vì là dialog */if(v===song)return;song=v;if(v){vao();di()}else{ve0();giau();if(C)C.suspend().catch(()=>{})}},500);
 const nhanD=v=>{v=v||{};const cu=D;D=v;if(tat()){ve0();giau();return}if((cu.i|0)!==(v.i|0)&&K){im();return}if(cu.o===0&&song){vao();di()}};
 /* trang làm đề: hoc.js đưa sang (__BDC). Trang bài: tự nghe tài liệu của lớp, cùng chỗ với kit/live.js */
 window.__BAODONG={nhan:nhanD,keu:()=>!!K&&san()};if(window.__BDC!==undefined)nhanD(window.__BDC);
