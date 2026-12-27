@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi">
-<head><script id="vchk">(function(){var V='20261227140201';window.__BUILD=V;
+<head><script id="vchk">(function(){var V='20261227141414';window.__BUILD=V;
 if(location.protocol==='file:')return;
 var K='vchk:'+location.pathname,top=window.top===window,last=Date.now(),shown=false;
 function get(){var u=new URL('version.json',location.href);u.searchParams.set('t',Date.now());
@@ -610,13 +610,13 @@ if(CFG.where==='reading'){
   const put=()=>document.body.appendChild(fab);document.body?put():addEventListener('DOMContentLoaded',put);
 }
 })();
-window.__VG={"key": "u1t:voc", "audio": "u1t-vocab-audio.js?v=20261227140201", "names": {"ut": "Test Unit 1 · Từ vựng & Ngữ pháp"}, "test": false};
+window.__VG={"key": "u1t:voc", "audio": "u1t-vocab-audio.js?v=20261227141414", "names": {"ut": "Test Unit 1 · Từ vựng & Ngữ pháp"}, "test": false};
 window.__VOCW=[];
 window.__VOCQ={};
 /* ======================================================================
    TỪ VỰNG BẮT BUỘC TRƯỚC MỖI PHẦN (Upstream companion)
    Cấu hình (build_unit.py chèn trước script chính):
-     window.__VG = {key:'u2:voc', audio:'unit2-vocab-audio.js?v=20261227140201', names:{leadin:'Lead-in',...}}
+     window.__VG = {key:'u2:voc', audio:'unit2-vocab-audio.js?v=20261227141414', names:{leadin:'Lead-in',...}}
      window.__VOCW = [{id,s,t,pos,vi,en,ex,tr,x,hl?}, ...]   (s = id phần)
    Mỗi phần chỉ mở khi mọi từ của phần đó được đánh dấu "Đã thuộc".
    Lưu: localStorage[key] = {k:{id:1}} (đồng bộ cùng tiến độ).
@@ -3500,20 +3500,24 @@ ${'' /* báo cáo */}.ccR{background:#fff;border:1px solid #d9e3e8;border-radius
      <bài>_review/<uid>  cc {<câu>: giờ chữa}  trang bài, chỉ câu em sai lần đầu: đã hiện đáp án, thầy/cô tự làm trên slide, hoặc có nét bút trên câu đó · ccv = từ giờ này trở đi tính theo từng câu
                          lai {<câu>: '1|giờ' đúng, '0|giờ' vẫn sai}  kết quả làm lại lần cuối ở wrap up, cả trang bài lẫn đề
      Đề: câu đã chữa vẫn tick ở hw_review/lich như cũ (lam-de/day.js). */
-  const SC1={};let mCC=new Map(),tCC=0;const nhoCC=k=>{if(!mCC.has(k))mCC.set(k,Date.now())};/* giờ = lúc hiện đáp án, không phải lúc ghi: để so với giờ phát wrap up */
+  const SC1={};let mCC=new Map(),tCC=0,moCC=new Set(),kCC='';
+  /* mCC: câu → [giờ chữa, số nét bút, có trong đáp án của slide]. Giờ = lúc hiện đáp án, không phải lúc ghi, để so với giờ phát wrap up.
+     Nhớ trong thẻ như nét bút (ink.js): tải lại trang, bấm Dừng rồi dạy tiếp thì nét cũ, đáp án đang mở không tính là vừa chữa lại; chỉ lần hiện mới, nét mới mới lấy giờ mới */
+  const moSoCC=()=>{const k='tc:ccm:'+window.__HWLESSON+':'+T.wire().code;if(k!==kCC){kCC=k;moCC=new Set();mCC=new Map(Object.entries(jp(sessionStorage.getItem(k))||{}))}},luuCC=()=>{try{sessionStorage.setItem(kCC,J(Object.fromEntries(mCC)))}catch(e){}};
+  const nhoCC=(k,net,da)=>{const o=mCC.get(k)||[0,0,0],moi=!o[0]||(net?net>o[1]:da?!o[2]:true);if(moi||(da&&!o[2]))mCC.set(k,[moi?Date.now():o[0],Math.max(o[1],net||0),da||o[2]?1:0])};
   const docCC=async s=>SC1[s.id]||(SC1[s.id]=T.doc(window.__HWLESSON.split('~')[0]+'_review',s.id).then(d=>({cc:(d&&d.cc)||{},lai:{...((d&&d.lai)||{})},ccv:d&&d.ccv||0})).catch(e=>{delete SC1[s.id];throw e}));
   /* câu có nét bút, ghi chú nằm trên: nét neo vào chữ nào thì lấy câu chứa chữ đó */
   function cauNet(){const D=T.deck(T.at().i),o=[];if(!T.ink||!D||!D.ks.length)return o;T.ink.db(T.at().i).forEach(({n})=>{const e=n&&n[0]&&(n[0].nodeType===3?n[0].parentElement:n[0]);if(!e||!e.isConnected)return;const h=BOOK?e.closest('li,tr,p'):e.closest('[id^="it-"],[id^="c-"]');if(!h)return;
       const K=D.ks.filter(k=>BOOK?GR[k]&&GR[k].some(id=>(EL[id]||[]).some(x=>h.contains(x)))||(FBK[k]&&(FBK[k]===e||FBK[k].contains(e))):h.id==='it-'+k.replace(':','-')||h.id==='c-'+k.replace(':','-'));if(K.length<3)o.push(...K)});return o}
-  function thuCC(){if(!T.cauMo||!X.on()||X.busy())return;try{/* đáp án mở sẵn lúc xem trước chỉ tính khi slide đó đã chiếu trong buổi */const da=new Set(Object.keys(log().seen).flatMap(i=>(T.deck(+i)||{ks:[]}).ks));T.cauMo().forEach(k=>{if(da.has(k))nhoCC(k)});if(T.ans&&T.deck(T.at().i)&&T.at().i<9000)T.ans(T.at().i).forEach(a=>nhoCC(a[0]));cauNet().forEach(nhoCC)}catch(e){console.warn('câu đã chữa',e)}}
+  function thuCC(){if(!T.cauMo||!X.on()||X.busy())return;try{moSoCC();/* đáp án mở sẵn lúc xem trước chỉ tính khi slide đó đã chiếu trong buổi */const da=new Set(Object.keys(log().seen).flatMap(i=>(T.deck(+i)||{ks:[]}).ks));const mo=T.cauMo();mo.forEach(k=>{if(da.has(k)&&!moCC.has(k)){moCC.add(k);nhoCC(k)}});[...moCC].forEach(k=>{if(!mo.includes(k))moCC.delete(k)});if(T.ans&&T.deck(T.at().i)&&T.at().i<9000)T.ans(T.at().i).forEach(a=>nhoCC(a[0],0,1));const N={};cauNet().forEach(k=>N[k]=(N[k]||0)+1);for(const k in N)nhoCC(k,N[k]);luuCC()}catch(e){console.warn('câu đã chữa',e)}}
   async function ghiCC(){clearTimeout(tCC);tCC=0;const g=log();await Promise.all(stu().map(async s=>{if(!s.b&&!s.got&&!((g.on||{})[s.id]>0))return;const V={},L={};
       vong().slice().reverse().forEach(e=>(e.to[s.id]||[]).forEach(o=>{if(!o.q)return;const r=kqV(e,s,o);if(r)L[T.khoaRV?T.khoaRV(o.q):o.q]=(r.ok?1:0)+'|'+e.n}));   // vòng cũ trước, vòng mới đè lên
-      const sai=T.cauMo?[...mCC.keys()].filter(k=>s.first&&s.first[k]===0):[];if(!Object.keys(L).length&&!T.cauMo)return;
-      const c=await docCC(s);if(T.cauMo&&!c.ccv)V.ccv=c.ccv=g.t0-6e4;const cc={},lai={};sai.forEach(k=>{const t=mCC.get(k),[d,l]=String(c.lai[k]||'').split('|');if(!(k in c.cc)||d==='0'&&+l>c.cc[k]&&t>+l)cc[k]=t});   // làm lại vẫn sai, buổi sau chữa lại thì ghi giờ mới
+      const sai=T.cauMo?[...mCC.keys()].filter(k=>mCC.get(k)[0]>=g.t0&&s.first&&s.first[k]===0):[];if(!Object.keys(L).length&&!T.cauMo)return;
+      const c=await docCC(s);if(T.cauMo&&!c.ccv)V.ccv=c.ccv=g.t0-6e4;const cc={},lai={};sai.forEach(k=>{const t=mCC.get(k)[0],[d,l]=String(c.lai[k]||'').split('|');if(!(k in c.cc)||d==='0'&&+l>c.cc[k]&&t>+l)cc[k]=t});   // làm lại vẫn sai, buổi sau chữa lại thì ghi giờ mới
       for(const k in L)if(c.lai[k]!==L[k])lai[k]=L[k];if(Object.keys(cc).length)V.cc=cc;if(Object.keys(lai).length)V.lai=lai;
       if(!Object.keys(V).length)return;await T.put(s,V);Object.assign(c.cc,cc);Object.assign(c.lai,lai)}).map(p=>p.catch(e=>console.warn('chưa ghi được câu đã chữa',e))))}
   const henCC=()=>{thuCC();if(!tCC)tCC=setTimeout(ghiCC,4000)};['tch-fit','tch-ink','tch-diem','tch-thu','cc-re'].forEach(k=>addEventListener(k,e=>{if(X.on()&&e.detail!=='cur')henCC()}));setInterval(()=>{if(X.on())henCC()},2e4);
-  addEventListener('tch-end',()=>{thuCC();ghiCC().then(()=>{mCC=new Map()})});addEventListener('tch-join',()=>{mCC=new Map();for(const k in SC1)delete SC1[k]});
+  addEventListener('tch-end',()=>{thuCC();ghiCC()});addEventListener('tch-join',()=>{for(const k in SC1)delete SC1[k]});
   const DR={};let who='',view='gv';
   function report(){if(!stu().length)return say('Chọn lớp trước đã.',1);const g=log();who=ST1(who)?who:stu()[0].id;/* gợi ý tự cập nhật theo số liệu mới, trừ khi thầy/cô đã sửa chữ */stu().forEach(s=>{const n=draft(data(s)),t0=g.tx0=g.tx0||{};if(!g.txt[s.id]||J(g.txt[s.id])===J(t0[s.id])){g.txt[s.id]={...n};t0[s.id]={...n}}});win('📋 Báo cáo buổi học',`<div class="seg" data-seg="u" ${stu().length<2?'hidden':''}>${stu().map(s=>`<button type="button" data-v="${H(s.id)}" class="${s.id===who?'on':''}">${H(s.short)}</button>`).join('')}</div>${seg('v',[['gv','Bản của bạn'],['hv','Bản gửi học viên'],['ph','Tin nhắn cho phụ huynh']],view)}<div class="rp"></div>`,'rp');
     const x=$w('.xt');x.innerHTML='<button type="button" class="go">Gửi cho học viên</button>';x.firstChild.onclick=async e=>{const s=ST1(who),b=e.target;b.disabled=true;try{await T.put(s,{rep:{[g.t0]:J({...data(s),tx:g.txt[who]})}});b.textContent='✓ Đã gửi '+s.short;(g.gui=g.gui||{})[s.id]=1;keep();dispatchEvent(new Event('cc-tx'));say('✓ Đã gửi báo cáo cho '+s.short+'. Em xem ngay trong trang bài.')}catch(er){b.disabled=false;say('Chưa gửi được báo cáo. Kiểm tra mạng rồi bấm lại.',1)}};segOn((n,v)=>{if(n==='u')who=v;else view=v;x.firstChild.disabled=false;x.firstChild.textContent='Gửi cho học viên';body()});body()}
