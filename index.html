@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi">
-<head><script id="vchk">(function(){var V='20261227125803';window.__BUILD=V;
+<head><script id="vchk">(function(){var V='20261227140201';window.__BUILD=V;
 if(location.protocol==='file:')return;
 var K='vchk:'+location.pathname,top=window.top===window,last=Date.now(),shown=false;
 function get(){var u=new URL('version.json',location.href);u.searchParams.set('t',Date.now());
@@ -610,13 +610,13 @@ if(CFG.where==='reading'){
   const put=()=>document.body.appendChild(fab);document.body?put():addEventListener('DOMContentLoaded',put);
 }
 })();
-window.__VG={"key": "u1t:voc", "audio": "u1t-vocab-audio.js?v=20261227125803", "names": {"ut": "Test Unit 1 · Từ vựng & Ngữ pháp"}, "test": false};
+window.__VG={"key": "u1t:voc", "audio": "u1t-vocab-audio.js?v=20261227140201", "names": {"ut": "Test Unit 1 · Từ vựng & Ngữ pháp"}, "test": false};
 window.__VOCW=[];
 window.__VOCQ={};
 /* ======================================================================
    TỪ VỰNG BẮT BUỘC TRƯỚC MỖI PHẦN (Upstream companion)
    Cấu hình (build_unit.py chèn trước script chính):
-     window.__VG = {key:'u2:voc', audio:'unit2-vocab-audio.js?v=20261227125803', names:{leadin:'Lead-in',...}}
+     window.__VG = {key:'u2:voc', audio:'unit2-vocab-audio.js?v=20261227140201', names:{leadin:'Lead-in',...}}
      window.__VOCW = [{id,s,t,pos,vi,en,ex,tr,x,hl?}, ...]   (s = id phần)
    Mỗi phần chỉ mở khi mọi từ của phần đó được đánh dấu "Đã thuộc".
    Lưu: localStorage[key] = {k:{id:1}} (đồng bộ cùng tiến độ).
@@ -2662,6 +2662,8 @@ const spec=()=>{const s=S(),o={n:Date.now(),i:I,l:s.l,t:LN(s.l)+' · '+s.t,ks:s.
   const sec=LES.find(x=>x.dataset.l===s.l);return {...o,els:s.els.map(e=>addr(sec,e)),hid:(s.hid||[]).map(e=>addr(sec,e))}};
 const stt=()=>{const e=panel.querySelector('.stt');if(!e)return;e.innerHTML=!CLASS?'':!GOING?'<p>Đang xem trước. Học viên chưa thấy gì.</p>':`<p class="${TK?'tk':'on'}">${TK?'✍️ Các em đang tự làm: <b>'+esc(TK.t)+'</b>':'🟢 Màn hình học viên đang đi theo slide này'}</p><button type="button" data-p="stop">Dừng dạy</button>`};
 const T=window.__TCH={fit:()=>fit(),kho:()=>{const g=T.giu&&T.giu(),k=kho();return g?[g.W,g.H]:[k.W,k.H]},doc:async(c,id)=>{const s=await F.getDoc(F.doc(db,c,id));return s.exists()?s.data():null},note:(c,id,v)=>F.setDoc(F.doc(db,c,id),v,{merge:true}),spec,slot:()=>panel.querySelector('.hwb'),assign:a=>F.updateDoc(D('c_'+CODE),{assign:F.arrayUnion(a)}),addr,put,deck:i=>DECK[i],stu:()=>STU,going:()=>GOING,paint:()=>paintP(),
+  /* mọi câu đã hiện đáp án từ lúc mở trang, trên slide trống hay trên bài của một em (kit/congcu.js ghi thành câu đã chữa) */
+  cauMo:()=>[...new Set(DECK.flatMap(d=>d.ks))].filter(k=>rev[k]||STU.some(s=>rev[s.id+k])),
   /* đáp án đã hiện hoặc đã làm trên slide i: [[câu, nhãn, đáp án]] */
   ans(i){if(OLD)return [];const d=VW?last.blank||{}:Object.fromEntries(Object.keys(localStorage).filter(k=>k.startsWith(PFX)).map(k=>[k,localStorage.getItem(k)])),p={d,P:{},sach:jp(d[PFX+'sach'])||{},first:{}},o=[];
     DECK[i].ks.forEach(k=>{const r=read0(p,k),w=ANS[GR[k][0]],ok=r.s==='y';if(!ok&&r.s!=='n'&&!rev[k]&&!STU.some(s=>rev[s.id+k]))return;if(w.kind==='tick'&&!w.col){if(w.a)o.push([k,lab(k),'✓']);return}o.push([k,lab(k),ok?txt(k,r.us):ans(k)])});return o},goto:i=>slide(i),
@@ -3457,7 +3459,7 @@ ${'' /* báo cáo */}.ccR{background:#fff;border:1px solid #d9e3e8;border-radius
   const goiX=e=>{const to=WU?Object.fromEntries(Object.entries(e.to).map(([u,I])=>[u,I.filter(o=>o.w)])):e.to;return Object.values(to).some(I=>I.length)?{n:e.n,to,...(WU?{nx:1}:{})}:null};
   function phat(to){if(A)endQ();if(OB.size)home('');offKQ();const g=log(),n=Date.now();g.ex={n,to,u:{},cu:vong().map(e=>({n:e.n,to:e.to,u:e.u}))};Object.keys(ex).forEach(k=>delete ex[k]);keep();X.put('ex',goiX(g.ex));hearX();
     if(WU&&Object.values(to).some(I=>I.some(o=>o.q)))WU.giao(Object.fromEntries(Object.entries(to).map(([u,I])=>[u,I.filter(o=>o.q).map(o=>o.q)])),n);live();doiW();say('✓ Các em đang làm lại câu sai trên máy mình.')}
-  function hearX(){hx.forEach(f=>f&&f());const g=log();hx=stu().map(s=>X.hear(s.id,'ex',v=>{if(!v||v.n!==g.ex.n)return;ex[s.id]=g.ex.u[s.id]=v;keep();if(shown==='wl')veLive();else if(shown==='kq')veKQ()}))}
+  function hearX(){hx.forEach(f=>f&&f());const g=log();hx=stu().map(s=>X.hear(s.id,'ex',v=>{if(!v||v.n!==g.ex.n)return;ex[s.id]=g.ex.u[s.id]=v;keep();henCC();if(shown==='wl')veLive();else if(shown==='kq')veKQ()}))}
   const itN=o=>o.q?WU?H(T.lab(o.q)):`Câu ${H(T.lab(o.q))} · ${H(ask(o.q).t)}`:`Từ: ${H(o.w)}`,soN=o=>o.q?nhanK(o.q)[0]:o.w;
   function live(){win('🎯 Wrap up: các em đang làm lại','<div class="gr"></div>','wl');$w('.xt').innerHTML='<button type="button" class="go">🏁 Xem kết quả</button>';$w('.xt button').onclick=()=>WU&&X.busy()?X.thu():ketQua();veLive()}
   function veLive(){const e=log().ex,L=coMat(),b=$w('.bd'),y=b.scrollTop;$w('.gr').innerHTML=L.map(s=>{const I=e.to[s.id]||[],R=I.map(o=>kqV(e,s,o)),lam=R.filter(Boolean).length,xg=I.length&&daXong(e,s);
@@ -3493,6 +3495,25 @@ ${'' /* báo cáo */}.ccR{background:#fff;border:1px solid #d9e3e8;border-radius
   window.__CCREP=html;
   /* kit/luu-buoi.js tự lưu cả buổi về trang của em. tx = lời nhắn: chỉ có khi thầy/cô đã sửa hoặc đã bấm gửi, gợi ý của máy chưa ai xem thì không đưa cho em */
   window.__CCBUOI={log,data,tx:s=>{const g=log(),t=g.txt[s.id];return t&&((g.gui||{})[s.id]||J(t)!==J((g.tx0||{})[s.id]))?t:null}};
+  /* ---------- 7. câu đã chữa, câu làm lại ----------
+     User, 2026-12-27: đếm "đã chữa" theo từng câu, câu làm lại vẫn sai thì phải quay lại danh sách "Nên chữa" (kit/homework/teacher-nay.js daChua).
+     <bài>_review/<uid>  cc {<câu>: giờ chữa}  trang bài, chỉ câu em sai lần đầu: đã hiện đáp án, thầy/cô tự làm trên slide, hoặc có nét bút trên câu đó · ccv = từ giờ này trở đi tính theo từng câu
+                         lai {<câu>: '1|giờ' đúng, '0|giờ' vẫn sai}  kết quả làm lại lần cuối ở wrap up, cả trang bài lẫn đề
+     Đề: câu đã chữa vẫn tick ở hw_review/lich như cũ (lam-de/day.js). */
+  const SC1={};let mCC=new Map(),tCC=0;const nhoCC=k=>{if(!mCC.has(k))mCC.set(k,Date.now())};/* giờ = lúc hiện đáp án, không phải lúc ghi: để so với giờ phát wrap up */
+  const docCC=async s=>SC1[s.id]||(SC1[s.id]=T.doc(window.__HWLESSON.split('~')[0]+'_review',s.id).then(d=>({cc:(d&&d.cc)||{},lai:{...((d&&d.lai)||{})},ccv:d&&d.ccv||0})).catch(e=>{delete SC1[s.id];throw e}));
+  /* câu có nét bút, ghi chú nằm trên: nét neo vào chữ nào thì lấy câu chứa chữ đó */
+  function cauNet(){const D=T.deck(T.at().i),o=[];if(!T.ink||!D||!D.ks.length)return o;T.ink.db(T.at().i).forEach(({n})=>{const e=n&&n[0]&&(n[0].nodeType===3?n[0].parentElement:n[0]);if(!e||!e.isConnected)return;const h=BOOK?e.closest('li,tr,p'):e.closest('[id^="it-"],[id^="c-"]');if(!h)return;
+      const K=D.ks.filter(k=>BOOK?GR[k]&&GR[k].some(id=>(EL[id]||[]).some(x=>h.contains(x)))||(FBK[k]&&(FBK[k]===e||FBK[k].contains(e))):h.id==='it-'+k.replace(':','-')||h.id==='c-'+k.replace(':','-'));if(K.length<3)o.push(...K)});return o}
+  function thuCC(){if(!T.cauMo||!X.on()||X.busy())return;try{/* đáp án mở sẵn lúc xem trước chỉ tính khi slide đó đã chiếu trong buổi */const da=new Set(Object.keys(log().seen).flatMap(i=>(T.deck(+i)||{ks:[]}).ks));T.cauMo().forEach(k=>{if(da.has(k))nhoCC(k)});if(T.ans&&T.deck(T.at().i)&&T.at().i<9000)T.ans(T.at().i).forEach(a=>nhoCC(a[0]));cauNet().forEach(nhoCC)}catch(e){console.warn('câu đã chữa',e)}}
+  async function ghiCC(){clearTimeout(tCC);tCC=0;const g=log();await Promise.all(stu().map(async s=>{if(!s.b&&!s.got&&!((g.on||{})[s.id]>0))return;const V={},L={};
+      vong().slice().reverse().forEach(e=>(e.to[s.id]||[]).forEach(o=>{if(!o.q)return;const r=kqV(e,s,o);if(r)L[T.khoaRV?T.khoaRV(o.q):o.q]=(r.ok?1:0)+'|'+e.n}));   // vòng cũ trước, vòng mới đè lên
+      const sai=T.cauMo?[...mCC.keys()].filter(k=>s.first&&s.first[k]===0):[];if(!Object.keys(L).length&&!T.cauMo)return;
+      const c=await docCC(s);if(T.cauMo&&!c.ccv)V.ccv=c.ccv=g.t0-6e4;const cc={},lai={};sai.forEach(k=>{const t=mCC.get(k),[d,l]=String(c.lai[k]||'').split('|');if(!(k in c.cc)||d==='0'&&+l>c.cc[k]&&t>+l)cc[k]=t});   // làm lại vẫn sai, buổi sau chữa lại thì ghi giờ mới
+      for(const k in L)if(c.lai[k]!==L[k])lai[k]=L[k];if(Object.keys(cc).length)V.cc=cc;if(Object.keys(lai).length)V.lai=lai;
+      if(!Object.keys(V).length)return;await T.put(s,V);Object.assign(c.cc,cc);Object.assign(c.lai,lai)}).map(p=>p.catch(e=>console.warn('chưa ghi được câu đã chữa',e))))}
+  const henCC=()=>{thuCC();if(!tCC)tCC=setTimeout(ghiCC,4000)};['tch-fit','tch-ink','tch-diem','tch-thu','cc-re'].forEach(k=>addEventListener(k,e=>{if(X.on()&&e.detail!=='cur')henCC()}));setInterval(()=>{if(X.on())henCC()},2e4);
+  addEventListener('tch-end',()=>{thuCC();ghiCC().then(()=>{mCC=new Map()})});addEventListener('tch-join',()=>{mCC=new Map();for(const k in SC1)delete SC1[k]});
   const DR={};let who='',view='gv';
   function report(){if(!stu().length)return say('Chọn lớp trước đã.',1);const g=log();who=ST1(who)?who:stu()[0].id;/* gợi ý tự cập nhật theo số liệu mới, trừ khi thầy/cô đã sửa chữ */stu().forEach(s=>{const n=draft(data(s)),t0=g.tx0=g.tx0||{};if(!g.txt[s.id]||J(g.txt[s.id])===J(t0[s.id])){g.txt[s.id]={...n};t0[s.id]={...n}}});win('📋 Báo cáo buổi học',`<div class="seg" data-seg="u" ${stu().length<2?'hidden':''}>${stu().map(s=>`<button type="button" data-v="${H(s.id)}" class="${s.id===who?'on':''}">${H(s.short)}</button>`).join('')}</div>${seg('v',[['gv','Bản của bạn'],['hv','Bản gửi học viên'],['ph','Tin nhắn cho phụ huynh']],view)}<div class="rp"></div>`,'rp');
     const x=$w('.xt');x.innerHTML='<button type="button" class="go">Gửi cho học viên</button>';x.firstChild.onclick=async e=>{const s=ST1(who),b=e.target;b.disabled=true;try{await T.put(s,{rep:{[g.t0]:J({...data(s),tx:g.txt[who]})}});b.textContent='✓ Đã gửi '+s.short;(g.gui=g.gui||{})[s.id]=1;keep();dispatchEvent(new Event('cc-tx'));say('✓ Đã gửi báo cáo cho '+s.short+'. Em xem ngay trong trang bài.')}catch(er){b.disabled=false;say('Chưa gửi được báo cáo. Kiểm tra mạng rồi bấm lại.',1)}};segOn((n,v)=>{if(n==='u')who=v;else view=v;x.firstChild.disabled=false;x.firstChild.textContent='Gửi cho học viên';body()});body()}
@@ -4235,7 +4256,8 @@ addEventListener('pointerdown',truoc,true);addEventListener('keydown',truoc,true
 const coMat=s=>!!((B.log().on||{})[s.id]>0||s.b||s.got),ma36=n=>'buoi'+t0.toString(36)+(n?'x'+n:'')+'_review';
 /* mở lại sau khi tải lại trang: đọc xem buổi này đã lưu những gì, để không ghi quá cỡ một tài liệu */
 async function moEm(u){if(M[u])return M[u];const m={pt:1,co:[0],s:{},r:'',x:''},o=await T.doc('buoi_review',u),e=o&&jp((o.b||{})[t0]);if(e){m.pt=e.pt||1;m.ns=e.ns;m.sl={};for(let i=0;i<m.pt;i++){const d=await T.doc(ma36(i),u)||{};m.co[i]=J(d).length;for(const k in d.s||{}){m.s[k]={pt:i,n:d.s[k].length};m.sl[k]=1}}}return M[u]=m}
-const daCo=(u,k)=>{const L=jp(localStorage.getItem('lb:co'))||{};return !!L[u+k]},nhoCo=(u,k)=>{try{const L=jp(localStorage.getItem('lb:co'))||{};L[u+k]=1;localStorage.setItem('lb:co',J(L))}catch(e){}};
+/* đã ghi hình, kiểu dáng nào cho em nào: nhớ trong thẻ, để tải lại trang không ghi lại. Trang dạy thay localStorage bằng bộ nhớ tạm (viewshim.js) nên không dùng được */
+const daCo=(u,k)=>!!(jp(sessionStorage.getItem('lb:co'))||{})[u+k],nhoCo=(u,k)=>{try{const L=jp(sessionStorage.getItem('lb:co'))||{};L[u+k]=1;sessionStorage.setItem('lb:co',J(L))}catch(e){}};
 async function nho1(u,k){if(daCo(u,k))return;const x=KHO[k];if(!x)return;if(k[0]==='k'){x.z=x.z||await gz(x.s);if(x.z.length<1e6)await T.note('b'+k+'_review',u,{c:x.z})}
   else{if(x.s.length>9e5&&!x.z)x.z=await new Promise(r=>{const i=new Image();i.onload=()=>{const q=Math.min(1,1500/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*q;c.height=i.height*q;c.getContext('2d').drawImage(i,0,0,c.width,c.height);r(c.toDataURL('image/jpeg',.82))};i.onerror=()=>r('');i.src=x.s});const s=x.z||x.s;if(s&&s.length<1e6)await T.note('b'+k+'_review',u,{s})}nhoCo(u,k)}
 function bao(s){const d=B.data(s),v=coMat(s)?0:1;return {...d,...(v?{min:0,v:1,wr:[],ls:[],act:[],ex:null}:{}),tx:B.tx(s)}}
