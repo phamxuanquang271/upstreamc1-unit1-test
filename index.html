@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi">
-<head><script id="vchk">(function(){var V='20261227123003';window.__BUILD=V;
+<head><script id="vchk">(function(){var V='20261227125803';window.__BUILD=V;
 if(location.protocol==='file:')return;
 var K='vchk:'+location.pathname,top=window.top===window,last=Date.now(),shown=false;
 function get(){var u=new URL('version.json',location.href);u.searchParams.set('t',Date.now());
@@ -610,13 +610,13 @@ if(CFG.where==='reading'){
   const put=()=>document.body.appendChild(fab);document.body?put():addEventListener('DOMContentLoaded',put);
 }
 })();
-window.__VG={"key": "u1t:voc", "audio": "u1t-vocab-audio.js?v=20261227123003", "names": {"ut": "Test Unit 1 · Từ vựng & Ngữ pháp"}, "test": false};
+window.__VG={"key": "u1t:voc", "audio": "u1t-vocab-audio.js?v=20261227125803", "names": {"ut": "Test Unit 1 · Từ vựng & Ngữ pháp"}, "test": false};
 window.__VOCW=[];
 window.__VOCQ={};
 /* ======================================================================
    TỪ VỰNG BẮT BUỘC TRƯỚC MỖI PHẦN (Upstream companion)
    Cấu hình (build_unit.py chèn trước script chính):
-     window.__VG = {key:'u2:voc', audio:'unit2-vocab-audio.js?v=20261227123003', names:{leadin:'Lead-in',...}}
+     window.__VG = {key:'u2:voc', audio:'unit2-vocab-audio.js?v=20261227125803', names:{leadin:'Lead-in',...}}
      window.__VOCW = [{id,s,t,pos,vi,en,ex,tr,x,hl?}, ...]   (s = id phần)
    Mỗi phần chỉ mở khi mọi từ của phần đó được đánh dấu "Đã thuộc".
    Lưu: localStorage[key] = {k:{id:1}} (đồng bộ cùng tiến độ).
@@ -4075,6 +4075,116 @@ const nhanD=v=>{v=v||{};const cu=D,cuTat=tat();D=v;if(tat()){ve0();giau();return
 window.__BAODONG={nhan:nhanD,keu:()=>!!K&&san()};if(window.__BDC!==undefined)nhanD(window.__BDC);
 let ng=false;const nghe=async()=>{if(ng||!window.FB||!FB.watch||!FB.who||!FB.user)return;ng=true;try{const p=await FB.who(FB.user.uid);if(p&&p.cls)FB.watch('hw_board','c_'+p.cls,d=>nhanD((d||{}).bd));else ng=false}catch(e){ng=false}};
 const hN=setInterval(()=>{if(ng)clearInterval(hN);else if(window.__LIVE)nghe()},1000);
+})();
+
+/* CHỤP MÀN HÌNH KHI EM RỜI BÀI, kèm đếm lần. Khối đứng riêng như kit/bao-dong.js: vào trang bài qua kit/kho_ghep.py, vào trang làm đề qua kit/game-src/lam-de/build.py.
+   (user, 2026-12-27: "tôi nghĩ nên cho chụp màn hình thì khỏi cãi" → chọn "chỉ chụp khi em rời bài, bật theo lớp, kèm đếm lần")
+   Máy em: đang trong buổi dạy của lớp có bật thì xin quyền chia sẻ TOÀN BỘ màn hình một lần. Ngồi làm bài thì không chụp, không gửi gì. Sang cửa sổ khác hoặc rời tab quá 1,5 giây thì chụp một tấm (user, 2026-12-27: "cứ out ra là chụp thôi, k cần đếm số s, hoặc 1-2s cho có độ trễ"), vẫn ở ngoài thì chụp tiếp lúc 6, 20, 60 giây (lúc vừa sang, lúc gõ tìm, lúc đọc kết quả, lúc ở lại lâu) rồi thôi. Không giới hạn số ảnh mỗi ngày (user, 2026-12-27).
+   Không cho quyền, tắt giữa chừng, hay máy không có chức năng này (điện thoại) thì vẫn đếm lần, chỉ không có ảnh; thầy/cô thấy rõ là vì sao.
+   Dữ liệu, không cần đổi luật Firestore (em chỉ ghi được <tên>_progress/<uid> của chính mình, chỉ em đó và thầy/cô đọc được):
+     cm_progress/<uid>.data      = JSON {n: ngày, tt, mh: đang dùng hai màn hình, u: bài đang mở, e: [lần rời]}
+        lần rời {i, t0, d: bao lâu (ms), k: 'tab' | 'win', c: câu đang làm, h: trang bài chiếm mấy phần trăm bề ngang màn hình (chỉ ghi khi dưới 75), a: [mã ảnh], x: 1 đã quay lại}
+        tt: 'cho' chưa trả lời · 'co' đã cho · 'ko' em không cho · 'tat' em tắt giữa chừng · 'may' điện thoại, iPad · 'he' máy chưa bật quyền ghi màn hình · 'chan' trình duyệt chặn
+     cm<mã ảnh>_progress/<uid>.data = ảnh JPEG (data:)
+   Ảnh quá 7 ngày tự xoá, lúc em hoặc thầy/cô mở trang.
+   Bật tắt: hw_board/c_<MÃ>.bd.c = 1, cùng chỗ với chuông rời tab (kit/bao-dong.js). */
+(function(){
+const T=window.__TCH;if(window.__CHUPM||window.__VIEW&&!T)return;
+const HAN=7*864e5,J=JSON.stringify,jp=x=>{try{return JSON.parse(x)}catch(e){return null}},mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h)e.innerHTML=h;return e},esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dur=ms=>{const s=Math.max(0,Math.round(ms/1000));return s<60?s+' giây':Math.floor(s/60)+' phút'+(s%60?' '+s%60+' giây':'')},gio=t=>new Date(t).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}),ngay=t=>new Date(t).setHours(0,0,0,0);
+let F=null,db=null;const mang=async()=>{if(db)return;/*NAP*/const B='https://www.gstatic.com/firebasejs/10.12.2/',{getApp}=await import(B+'firebase-app.js');F=await import(B+'firebase-firestore.js');db=F.getFirestore(T?getApp('teacher'):getApp())/*HET*/};
+const anh=(i,u)=>F.doc(db,'cm'+i+'_progress',u),muc=u=>F.doc(db,'cm_progress',u);
+const css=mk('style');css.textContent=`#cmX,#cmX *,#cmV,#cmV *,.cmo,.cmo *,.cml,.cml *{box-sizing:border-box}
+#cmX{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:2147483000;width:min(560px,calc(100vw - 24px));background:#fff;color:#1f2f2c;border:1.5px solid #1f3b36;border-radius:16px;box-shadow:0 14px 44px #0005;padding:16px 18px;font:400 15.5px/1.5 'Open Sans',system-ui,sans-serif;text-align:left}#cmX[hidden]{display:none}#cmX b{font-weight:700;color:#1f3b36}#cmX p{margin:0 0 4px}#cmX .ac{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#cmX button,#cmV button,.cml button{font:600 15px/1.25 'Open Sans',system-ui,sans-serif;border:1.5px solid #cfc8b8;background:#fff;color:#1f3b36;border-radius:11px;min-height:44px;padding:8px 16px;cursor:pointer}#cmX .ch{background:#1f3b36;border-color:#1f3b36;color:#fff}#cmX button:focus-visible,#cmV button:focus-visible,.cml button:focus-visible{outline:3px solid #e39a12;outline-offset:1px}
+#cmX.nho{width:max-content;max-width:calc(100vw - 24px);padding:9px 10px 9px 16px;display:flex;align-items:center;gap:12px}#cmX.nho[hidden]{display:none}#cmX.nho .ac{margin:0}#cmX.nho p{margin:0}
+.cmo{display:flex;align-items:center;gap:9px;min-height:32px;font-size:14px;cursor:pointer}.cmo input{flex:none;width:18px;height:18px;margin:0;accent-color:#1f3b36;cursor:pointer}
+.cml{margin:4px 0 2px;font-size:13.5px;line-height:1.4;color:#1f2f2c}.cml>div{border:1px solid #ddd8cb;border-radius:10px;background:#fff;padding:8px 11px;margin-top:6px}.cml b{font-weight:600}.cml .xau{color:#a32a20;font-weight:600}.cml .mo{color:#56625e}.cml span{display:block}.cml button{margin-top:7px;min-height:36px;padding:5px 12px;font-size:13.5px;width:100%}
+#cmV{position:fixed;inset:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;border:0;padding:0;background:#f4f2ec;color:#1f2f2c;font:400 15px/1.45 'Open Sans',system-ui,sans-serif}#cmV[open]{display:grid;grid-template-rows:auto 1fr;grid-template-columns:300px 1fr}#cmV header{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:12px 18px;background:#fff;border-bottom:1px solid #ddd8cb}#cmV h2{margin:0;font-size:18px;font-weight:700;color:#1f3b36;flex:1}#cmV header small{display:block;font-size:13.5px;font-weight:400;color:#56625e}
+#cmV nav{overflow:auto;padding:12px;border-right:1px solid #ddd8cb}#cmV nav button{display:block;width:100%;text-align:left;font-weight:400;margin-bottom:8px;padding:9px 13px}#cmV nav button b{display:block;font-weight:700}#cmV nav button[aria-current=true]{background:#dfeae6;border-color:#1f3b36}#cmV nav button:disabled{cursor:default;background:none;border-style:dashed}
+#cmV main{min-width:0;min-height:0;display:grid;grid-template-rows:1fr auto;padding:16px;gap:12px}#cmV .k{min-height:0;display:grid;place-items:center;overflow:auto}#cmV img{max-width:100%;max-height:100%;border:1px solid #cfc8b8;border-radius:8px;background:#fff}#cmV .k.to{place-items:start}#cmV .k.to img{max-width:none;max-height:none}#cmV .d{display:flex;flex-wrap:wrap;align-items:center;gap:10px}#cmV .d p{margin:0;flex:1 1 240px}
+@media(max-width:760px){#cmV[open]{grid-template-columns:1fr;grid-template-rows:auto minmax(110px,30%) 1fr}#cmV nav{border-right:0;border-bottom:1px solid #ddd8cb}}`;document.head.appendChild(css);
+
+/* ================= GIÁO VIÊN ================= */
+if(T&&T.stu){
+  const P=document.getElementById('tP'),D={},ng={};let bat=null,V=null;if(!P)return;
+  const doc=()=>{const c=T.cls&&T.cls();if(bat===null&&c){bat=((c.bd||{}).c===1);ve()}};
+  const cu=u=>((D[u]||{}).e||[]).filter(x=>Date.now()-x.t0<HAN),nay=u=>cu(u).filter(x=>x.t0>=ngay(Date.now()));
+  const LYDO={cho:'Chưa bấm cho phép chụp',ko:'Em không cho phép chụp',tat:'Em đã tắt chia sẻ màn hình',may:'Máy này không chụp được (điện thoại, iPad)',he:'Máy em chưa bật quyền ghi màn hình',chan:'Trình duyệt của em chặn chụp màn hình'};
+  async function nghe(){await mang();for(const s of T.stu())if(!ng[s.id]){ng[s.id]=1;F.onSnapshot(muc(s.id),x=>{D[s.id]=x.exists()?jp(x.data().data)||{}:{};ve();if(V&&V.u===s.id)veV();don(s.id)},()=>{ng[s.id]=0})}}
+  /* ảnh quá hạn: thầy/cô không ghi được mục của em nên chỉ xoá ảnh, mục thì em mở trang sẽ tự gọn lại */
+  const dD={};function don(u){((D[u]||{}).e||[]).filter(x=>Date.now()-x.t0>=HAN).forEach(x=>(x.a||[]).forEach(i=>{if(!dD[i]){dD[i]=1;F.deleteDoc(anh(i,u)).catch(()=>{})}}))}
+  function hop(){if(!bat)return '';return T.stu().map(s=>{const d=D[s.id]||{},E=nay(s.id),w=E.filter(x=>x.k==='win'),t=E.filter(x=>x.k==='tab'),tg=L=>dur(L.reduce((a,x)=>a+x.d,0)),n=cu(s.id).reduce((a,x)=>a+(x.a||[]).length,0),moi=d.n===ngay(Date.now()),ngoai=E.find(x=>!x.x&&Date.now()-x.t0-x.d<4e4);
+    return `<div><b>${esc(s.short||s.name)}</b><span class="${moi&&d.tt==='co'?'mo':moi&&d.tt?'xau':'mo'}">${!moi||!d.tt?'Em chưa vào bài':d.tt==='co'?'Đã cho phép chụp':LYDO[d.tt]||''}</span>${moi&&d.mh?'<span class="xau">Đang dùng hai màn hình</span>':''}${ngoai?'<span class="xau">Đang ở ngoài bài</span>':''}${w.length?`<span>Sang cửa sổ khác ${w.length} lần, tổng ${tg(w)}</span>`:''}${t.length?`<span>Rời tab ${t.length} lần, tổng ${tg(t)}</span>`:''}${cu(s.id).length?`<button type="button" data-cmx="${s.id}">${n?`Xem ${n} ảnh`:'Xem từng lần'}</button>`:''}</div>`}).join('')}
+  /* bảng bên phải do trang tự vẽ lại liên tục: mỗi lần vẽ thì gắn lại ô tick và phần này ngay dưới ô chuông */
+  function ve(){const b=P.querySelector('[data-p=bell]'),l=b&&b.closest('label');if(!l)return;let o=P.querySelector('.cmo');if(!o){o=mk('label','cmo','<input type="checkbox" data-cmb>Chụp màn hình khi em rời bài');l.after(o)}const i=o.firstChild;if(i.checked!==!!bat)i.checked=!!bat;
+    let h=P.querySelector('.cml');if(!h){h=mk('div','cml');const n=P.querySelector('.hs');n?n.after(h):o.after(h)}const x=hop();if(h.h!==x){h.h=x;h.innerHTML=x}h.hidden=!x}
+  new MutationObserver(()=>{if(!P.querySelector('.cmo')||!P.querySelector('.cml'))ve()}).observe(P,{childList:true,subtree:true});
+  P.addEventListener('change',e=>{if(!('cmb' in e.target.dataset))return;e.stopImmediatePropagation();const w=T.wire(),v=e.target.checked;e.target.blur();if(!w.ok||bat===null){e.target.checked=false;return T.msg('Chọn lớp trước đã.')}bat=v;ve();if(v)nghe();
+    T.note('hw_board','c_'+w.code,{bd:{c:v?1:0}}).then(()=>T.msg(v?'Lớp này: em rời bài là chụp màn hình. Máy em đang hiện nút cho phép.':'Lớp này: đã tắt chụp màn hình.')).catch(()=>{bat=!v;ve();T.msg('Chưa đổi được. Kiểm tra mạng rồi bấm lại.')})},true);
+  P.addEventListener('click',e=>{const b=e.target.closest('[data-cmx]');if(!b)return;e.stopImmediatePropagation();b.blur();mo(b.dataset.cmx)},true);
+  setInterval(()=>{doc();if(bat){nghe();ve()}},1000);addEventListener('tch-frame',ve);addEventListener('tch-join',()=>{bat=null;if(V)dong()});
+  /* ---------- xem ảnh ---------- */
+  const TH={};let hop0=null;const dong=()=>{if(hop0)hop0.close();V=null};
+  function mo(u){if(!hop0){hop0=mk('dialog');hop0.id='cmV';document.body.appendChild(hop0);hop0.addEventListener('close',()=>{V=null});hop0.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();di(e.key==='ArrowRight'?1:-1)}});
+      hop0.addEventListener('click',e=>{const b=e.target.closest('button'),k=e.target.closest('.k');if(!b){if(k&&e.target.localName==='img')k.classList.toggle('to');return}const d=b.dataset;if('x' in d)dong();else if(d.e!==undefined){V.e=d.e;V.a=0;veV()}else if(d.di)di(+d.di);else if('xoa' in d)xoa(b)})}
+    const L=cu(u).slice().reverse();V={u,e:(L.find(x=>(x.a||[]).length)||L[0]||{}).i,a:0};veV();if(!hop0.open)hop0.showModal()}
+  const TA=()=>cu(V.u).slice().reverse().flatMap(x=>(x.a||[]).map((a,i)=>[x.i,i]));
+  function di(n){const A=TA(),i=A.findIndex(x=>x[0]===V.e&&x[1]===V.a),y=A[Math.max(0,Math.min(A.length-1,i+n))];if(y){[V.e,V.a]=y;veV()}}
+  async function tai(i,u){if(i in TH)return TH[i];const s=await F.getDoc(anh(i,u));return TH[i]=s.exists()?s.data().data:''}
+  async function xoa(b){const x=cu(V.u).find(x=>x.i===V.e),i=x&&x.a[V.a];if(!i)return;if(!b.dataset.chac){b.dataset.chac=1;b.textContent='Bấm lần nữa để xoá';return}b.disabled=true;try{await F.deleteDoc(anh(i,V.u));TH[i]='';veV()}catch(e){b.disabled=false;b.textContent='Chưa xoá được, bấm lại'}}
+  const loai=x=>x.k==='tab'?'Rời tab':'Sang cửa sổ khác';
+  async function veV(){if(!V)return;const s=T.stu().find(s=>s.id===V.u)||{},L=cu(V.u).slice().reverse(),x=L.find(y=>y.i===V.e),A=TA(),ia=A.findIndex(y=>y[0]===V.e&&y[1]===V.a);let nd='';
+    const nv=hop0.querySelector('nav'),y=nv?nv.scrollTop:0,ma=x&&(x.a||[])[V.a],k0=V;
+    hop0.innerHTML=`<header><h2>${esc(s.name||'')}<small>Chỉ bạn xem được. Ảnh tự xoá sau 7 ngày.</small></h2><button type="button" data-x>Đóng</button></header><nav aria-label="Các lần rời bài">${L.map((z,i)=>{const g=ngay(z.t0),dau=g!==nd?`<p style="margin:${i?14:0}px 0 6px;font-weight:600">${g===ngay(Date.now())?'Hôm nay':new Date(g).toLocaleDateString('vi-VN',{day:'numeric',month:'numeric'})}</p>`:'';nd=g;return dau+`<button type="button" data-e="${z.i}" aria-current="${z.i===V.e}"><b>${gio(z.t0)} · ${loai(z)}</b>${dur(z.d)}${z.x?'':', chưa quay lại'}${z.c?' · '+esc(z.c):''}${(z.a||[]).length?` · ${z.a.length} ảnh`:' · không có ảnh'}</button>`}).join('')}</nav>
+      <main><div class="k" tabindex="0">${ma?'<p>Đang tải ảnh…</p>':'<p>Lần này không có ảnh.</p>'}</div><div class="d">${x?`<p><b>${gio(x.t0)}</b>, ${loai(x).toLowerCase()} ${dur(x.d)}${x.c?', '+(x.s?'đang xem ':'đang làm ')+esc(x.c):''}.${x.h?` Trang bài chỉ chiếm ${x.h}% bề ngang màn hình.`:''}</p>`:'<p></p>'}${ma?`<button type="button" data-xoa>Xoá ảnh này</button>`:''}<button type="button" data-di="-1" ${ia>0?'':'disabled'}>Ảnh trước</button><button type="button" data-di="1" ${ia<A.length-1?'':'disabled'}>Ảnh sau</button></div></main>`;hop0.querySelector('nav').scrollTop=y;
+    if(ma){let d='';try{d=await tai(ma,V.u)}catch(e){d=null}if(V!==k0||(cu(V.u).find(z=>z.i===V.e)||{a:[]}).a[V.a]!==ma)return;const k=hop0.querySelector('.k');if(d&&/^data:image\/jpeg;base64,/.test(d)){const im=new Image();im.alt='Màn hình của '+(s.short||'em')+' lúc '+gio(x.t0);im.title='Bấm để phóng to, thu nhỏ';im.src=d;k.replaceChildren(im)}else k.innerHTML=`<p>${d===null?'Chưa tải được ảnh. Kiểm tra mạng rồi mở lại.':'Ảnh này đã xoá.'}</p>`}}
+  window.__CHUPM={bat:()=>bat,D,xem:mo};return}
+if(/[?&]teach=/.test(location.search))return;
+
+/* ================= HỌC SINH ================= */
+const cfg=Object.assign({moc:[1500,6e3,2e4,6e4],rong:1600},window.__CMCFG||{});
+let cai={},song=false,uid='',M=null,TR=null,VD=null,X=null,L=null,gan='',laSlide=false,cho=0,bo=0,hx=0,dangXin=false,sanS=false;
+const lamDe=()=>window.__BDC!==undefined;
+/* cài đặt của lớp: trang làm đề có sẵn ở __BDC (hoc.js), trang bài tự nghe tài liệu của lớp */
+let ngc=0;async function ngheCai(){if(lamDe()){cai=window.__BDC||{};return}if(ngc||!window.FB||!FB.watch||!FB.who||!FB.user)return;ngc=1;try{const p=await FB.who(FB.user.uid);if(p&&p.cls)FB.watch('hw_board','c_'+p.cls,d=>{cai=(d||{}).bd||{}});else ngc=0}catch(e){ngc=0}}
+const coMay=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia)&&!/Android|iPhone|iPad|Mobile/.test(navigator.userAgent)&&!(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform)),con=()=>!!TR&&TR.readyState==='live';
+/* ---------- mục của em ---------- */
+let hg=0;const ghi=()=>{if(!hg)hg=setTimeout(async()=>{hg=0;try{await F.setDoc(muc(uid),{data:J(M),updated:F.serverTimestamp()})}catch(e){setTimeout(ghi,8000)}},250)},trang=tt=>{if(M&&M.tt!==tt){M.tt=tt;ghi()}};
+/* mục của em là một tài liệu, chứa được chừng này lần rời trong 7 ngày; lần nào bị bỏ khỏi mục thì xoá luôn ảnh của nó */
+const NHO=3000,boAnh=x=>(x.a||[]).forEach(i=>F.deleteDoc(anh(i,uid)).catch(()=>{}));
+async function nap(){await mang();let o=null;const s=await F.getDoc(muc(uid));if(s.exists())o=jp(s.data().data);o=o&&Array.isArray(o.e)?o:{e:[]};const n=Date.now(),giu=o.e.filter(x=>n-x.t0<HAN).slice(-NHO);o.e.filter(x=>!giu.includes(x)).forEach(boAnh);
+  M={n:ngay(n),tt:'',u:window.__HWLESSON||'',e:giu.map(x=>x.x?x:{...x,x:1})}}
+/* ---------- chụp ---------- */
+async function chup(){if(!con()||!VD)return '';if(VD.paused)await VD.play().catch(()=>{});const w=VD.videoWidth,h=VD.videoHeight;if(!w||!h)return '';const c=mk('canvas');let r=Math.min(1,cfg.rong/w),q=.55,d='';
+  for(let i=0;i<4;i++){c.width=Math.round(w*r);c.height=Math.round(h*r);c.getContext('2d').drawImage(VD,0,0,c.width,c.height);d=c.toDataURL('image/jpeg',q);if(d.length<7e5)break;r*=.8;q=.45}
+  if(d.length>8.5e5)return '';const i=Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36);await F.setDoc(anh(i,uid),{data:d,updated:F.serverTimestamp()});return i}
+async function chupLan(l){if(l.bz)return;const q=Date.now()-l.t0;while(l.m<cfg.moc.length&&cfg.moc[l.m]<=q)l.m++;/* bỏ qua mốc đã trễ, không chụp dồn */if(!con())return;l.bz=1;try{const i=await chup();if(i){l.e.a.push(i);ghi()}}catch(e){}l.bz=0}
+/* ---------- em đang ở đâu ---------- */
+const cho_=()=>document.visibilityState==='hidden'?'tab':document.hasFocus()?'':'win';
+/* câu vừa bấm hoặc gõ. Trang làm đề: data-k hoặc name = <bài>-<số>; trang bài: data-id = <bài>:<số> */
+const cau=e=>{const t=e.target;if(!t||!t.closest)return;const q=t.closest('[data-k],[data-id],input[name]');if(!q)return;const k=q.dataset.k||q.dataset.id||q.name,m=/^(.+?)[-:](\d+)(?::.*)?$/.exec(k||'');if(m)gan=lamDe()?'câu '+m[2]:`bài ${m[1]}, câu ${m[2]}`};['focusin','input','change','click'].forEach(k=>addEventListener(k,cau,true));
+function buoc(){if(!song||!M||dangXin)return;const n=Date.now(),k=cho_();if(n<bo)return;
+  if(!k){if(L){if(L.e){L.e.d=n-L.t0;L.e.x=1;ghi();if(L.e.a.length)bao(`Em vừa rời bài ${dur(L.e.d)}. Trang đã chụp ${L.e.a.length} ảnh màn hình gửi thầy/cô.`,7000)}L=null}return}
+  if(!L)L={t0:n,k,e:null,m:0,bz:0};if(L.k!==k&&k==='tab'){L.k='tab';if(L.e){L.e.k='tab';ghi()}}
+  if(!L.e){if(n-L.t0<cfg.moc[0])return;const p=screen.availWidth?Math.round(outerWidth/screen.availWidth*100):100;laSlide=!!document.querySelector('#mrD[open]');L.e={i:n.toString(36),t0:L.t0,d:n-L.t0,k:L.k,c:laSlide?'slide của thầy/cô':gan,...(laSlide?{s:1}:{}),...(p<75?{h:p}:{}),a:[],x:0};M.e.push(L.e);if(M.e.length>NHO)boAnh(M.e.shift());ghi();L.ghi=n}
+  L.e.d=n-L.t0;if(n-L.ghi>15e3){L.ghi=n;ghi()}if(L.m<cfg.moc.length&&n-L.t0>=cfg.moc[L.m])chupLan(L)}
+/* ---------- xin quyền, lời nhắn ---------- */
+const dat=e=>(document.querySelector('#mrD[open]')||document.body).appendChild(e),hien=(h,nho)=>{if(!X){X=mk('div');X.id='cmX';X.setAttribute('role','status');X.onclick=e=>{const b=e.target.closest('button');if(!b)return;if('co' in b.dataset)xin();else if('ko' in b.dataset){trang('ko');cho=2;hoi()}else X.hidden=true}}clearTimeout(hx);X.className=nho?'nho':'';X.innerHTML=h;X.hidden=false;dat(X)},an=()=>{if(X)X.hidden=true;clearTimeout(hx)};
+const bao=(t,ms)=>{hien(`<p>${esc(t)}</p><div class="ac"><button type="button">Đóng</button></div>`,1);hx=setTimeout(()=>{an();hoi()},ms)};
+function hoi(loi){if(!song||con()||!coMay())return;if(cho===2&&!loi)return hien('<p>Em chưa cho phép chụp màn hình.</p><div class="ac"><button type="button" class="ch" data-co>Cho phép</button></div>',1);
+  hien(`${loi?`<p><b>${loi}</b></p>`:'<p><b>Buổi học này có chụp màn hình khi em rời bài</b></p>'}${loi?'':`<p>Em ngồi làm bài thì trang không chụp gì. Em sang cửa sổ khác hoặc rời tab thì trang chụp màn hình lúc đó, gửi riêng cho thầy/cô.</p><p>Em nên đóng tin nhắn riêng trước. Bấm Cho phép, chọn <b>Toàn bộ màn hình</b> rồi bấm Chia sẻ.</p>`}<div class="ac"><button type="button" class="ch" data-co>${loi?'Thử lại':'Cho phép'}</button><button type="button" data-ko>Không</button></div>`)}
+/* không xin được thì nói đúng lý do. Trình duyệt chặn ngay (dưới 0,4 giây, chưa kịp hiện bảng chọn) khác với em bấm Huỷ */
+const LOI={he:'Máy tính chưa cho trình duyệt chụp màn hình. Trên máy Mac: mở Cài đặt hệ thống, Quyền riêng tư và bảo mật, mục Ghi màn hình, bật cho trình duyệt em đang dùng, rồi thoát hẳn trình duyệt và mở lại.',chan:'Trình duyệt này không cho chụp màn hình. Em mở bài bằng Chrome hoặc Edge trên máy tính nhé.'};
+async function xin(){if(dangXin)return;dangXin=true;let s=null;const t0=performance.now();try{s=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:'monitor',frameRate:{max:5}},audio:false,monitorTypeSurfaces:'include',selfBrowserSurface:'exclude',surfaceSwitching:'exclude'})}catch(e){dangXin=false;bo=Date.now()+1500;const ten=(e||{}).name||'',l=/system/i.test((e||{}).message||'')||ten==='NotReadableError'?'he':ten==='NotSupportedError'||ten==='NotFoundError'||performance.now()-t0<400?'chan':'';trang(l||'ko');cho=l?1:2;return hoi(LOI[l]||'')}
+  dangXin=false;bo=Date.now()+1500;const t=s.getVideoTracks()[0],f=(t.getSettings()||{}).displaySurface;if(f&&f!=='monitor'){s.getTracks().forEach(x=>x.stop());return hoi('Em vừa chọn một cửa sổ hoặc một tab. Em chọn lại Toàn bộ màn hình nhé.')}
+  if(!song){s.getTracks().forEach(x=>x.stop());return}TR=t;VD=mk('video');VD.muted=true;VD.playsInline=true;VD.srcObject=s;VD.play().catch(()=>{});t.onended=()=>{if(TR!==t)return;TR=null;VD=null;if(!song)return;trang('tat');cho=1;hoi('Em vừa tắt chia sẻ màn hình. Buổi học này cần bật lại.')};
+  cho=0;trang('co');bao('Đã bật. Em cứ làm bài bình thường.',4000)}
+const thoi=()=>{if(TR){const t=TR;TR=null;t.stop()}VD=null;an();if(L&&L.e){L.e.d=Date.now()-L.t0;L.e.x=1;if(M)ghi()}L=null};
+async function vao(){uid=(window.FB&&FB.user&&FB.user.uid)||'';if(!uid)return;try{if(!M)await nap()}catch(e){sanS=false;return}if(!song)return;M.n=ngay(Date.now());M.u=window.__HWLESSON||'';M.mh=screen.isExtended?1:0;if(!coMay())M.tt='may';else M.tt=con()?'co':'cho';ghi();cho=1;hoi()}
+setInterval(()=>{const l=!!window.__LIVE;if(l)ngheCai();song=l&&cai.c===1;if(song!==sanS){sanS=song;if(song)vao();else{thoi()}}if(X&&!X.hidden){const m=document.querySelector('#mrD[open]');if(X.parentElement!==(m||document.body))dat(X)}buoc()},500);
+document.addEventListener('visibilitychange',buoc);addEventListener('focus',buoc);
+window.__CHUPM={xem:()=>({song,M,L,con:con(),uid})};
 })();
 
 /* TỰ LƯU BUỔI HỌC. Chỉ chạy ở máy giáo viên khi đang dạy; chèn sau congcu.js và kho.js (kit/kho_ghep.py, kit/game-src/lam-de/build.py).
