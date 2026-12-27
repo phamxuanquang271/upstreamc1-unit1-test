@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi">
-<head><script id="vchk">(function(){var V='20261227111231';window.__BUILD=V;
+<head><script id="vchk">(function(){var V='20261227114742';window.__BUILD=V;
 if(location.protocol==='file:')return;
 var K='vchk:'+location.pathname,top=window.top===window,last=Date.now(),shown=false;
 function get(){var u=new URL('version.json',location.href);u.searchParams.set('t',Date.now());
@@ -610,13 +610,13 @@ if(CFG.where==='reading'){
   const put=()=>document.body.appendChild(fab);document.body?put():addEventListener('DOMContentLoaded',put);
 }
 })();
-window.__VG={"key": "u1t:voc", "audio": "u1t-vocab-audio.js?v=20261227111231", "names": {"ut": "Test Unit 1 · Từ vựng & Ngữ pháp"}, "test": false};
+window.__VG={"key": "u1t:voc", "audio": "u1t-vocab-audio.js?v=20261227114742", "names": {"ut": "Test Unit 1 · Từ vựng & Ngữ pháp"}, "test": false};
 window.__VOCW=[];
 window.__VOCQ={};
 /* ======================================================================
    TỪ VỰNG BẮT BUỘC TRƯỚC MỖI PHẦN (Upstream companion)
    Cấu hình (build_unit.py chèn trước script chính):
-     window.__VG = {key:'u2:voc', audio:'unit2-vocab-audio.js?v=20261227111231', names:{leadin:'Lead-in',...}}
+     window.__VG = {key:'u2:voc', audio:'unit2-vocab-audio.js?v=20261227114742', names:{leadin:'Lead-in',...}}
      window.__VOCW = [{id,s,t,pos,vi,en,ex,tr,x,hl?}, ...]   (s = id phần)
    Mỗi phần chỉ mở khi mọi từ của phần đó được đánh dấu "Đã thuộc".
    Lưu: localStorage[key] = {k:{id:1}} (đồng bộ cùng tiến độ).
@@ -3999,7 +3999,7 @@ window.__KHO={S,chieu,giao,chua,ve:ve_bai,mo:mo_,doc,kho:()=>KHO,bg:()=>BG};than
    Máy em: tab bị ẩn quá 1 giây là còi hú, quay lại trang thì tắt. Máy thầy/cô: quá 3 giây (tải lại trang thì không tính), kèm thanh đỏ có nút "Tắt chuông".
    Chỉ tính tab bị ẩn. Trang vẫn hiện mà em bấm sang cửa sổ khác, như Zoom, thì không kêu.
    Khối này đứng riêng như kit/tu-em.js, ghép vào trang bài qua kit/kho_ghep.py, vào trang làm đề qua kit/game-src/lam-de/build.py.
-   hw_board/c_<MÃ>.bd = {o: 0 tắt | 1 bật (không có = bật), i: số lần bấm "Tắt chuông"}. Máy em thấy i đổi thì ngừng còi đang hú; so số lần chứ không so giờ, vì đồng hồ hai máy có thể lệch.
+   hw_board/c_<MÃ>.bd = {o: 1 bật | 0 tắt (không có = tắt; user, 2026-12-27: "Tùy lớp tôi mới cần tính năng này"), i: số lần bấm "Tắt chuông"}. Máy em thấy i đổi thì ngừng còi đang hú; so số lần chứ không so giờ, vì đồng hồ hai máy có thể lệch.
    Tiếng: Web Audio, KHÔNG dùng thẻ <audio>, vì kit/watch.js tính thẻ audio đang phát là em đang nghe bài. Còi tự chạy bằng dao động tần số, không cần hẹn giờ, nên tab ẩn bị trình duyệt làm chậm vẫn hú đều.
    Điện thoại: chuyển sang ứng dụng khác thì hệ điều hành thường dừng tiếng của trang, khi đó chỉ máy thầy/cô kêu. */
 (function(){
@@ -4019,30 +4019,29 @@ const css=document.createElement('style');css.textContent=`#bdT{position:fixed;l
 /* ================= GIÁO VIÊN ================= */
 if(T&&T.stu){
   const im1=new Set();let bat=null,lan=0;/* bat: null = chưa đọc được tài liệu lớp */
-  const lop=()=>T.cls&&T.cls(),doc=()=>{const c=lop();if(bat===null&&c){const b=c.bd||{};bat=b.o!==0;lan=b.i|0;ve()}},ghi=()=>{const w=T.wire();if(w.ok)T.note('hw_board','c_'+w.code,{bd:{o:bat?1:0,i:lan}}).catch(()=>T.msg('Chưa đổi được chuông trên máy học sinh. Kiểm tra mạng rồi bấm lại.'))};
+  const lop=()=>T.cls&&T.cls(),doc=()=>{const c=lop();if(bat===null&&c){const b=c.bd||{};bat=b.o===1;lan=b.i|0;ve()}},ghi=()=>{const w=T.wire();if(w.ok)T.note('hw_board','c_'+w.code,{bd:{o:bat?1:0,i:lan}}).catch(()=>T.msg('Chưa đổi được chuông trên máy học sinh. Kiểm tra mạng rồi bấm lại.'))};
   const bar=document.createElement('div');bar.id='bdT';bar.hidden=true;bar.setAttribute('role','alert');bar.innerHTML='<span></span><button type="button">Tắt chuông</button>';document.body.appendChild(bar);
   const di=()=>T.going()?T.stu().filter(s=>!(T.vang&&T.vang(s.id))&&s.b&&s.b.s==='off'&&Date.now()-s.b.since>=3000):[];
   const lau=s=>{const n=Math.round((Date.now()-s.b.since)/1000);return n<60?n+' giây':Math.floor(n/60)+' phút'};
-  function xem(){doc();const L=di(),co=new Set(L.map(s=>s.id));im1.forEach(i=>{if(!co.has(i))im1.delete(i)});const X=bat===false?[]:L.filter(s=>!im1.has(s.id));
+  function xem(){doc();const L=di(),co=new Set(L.map(s=>s.id));im1.forEach(i=>{if(!co.has(i))im1.delete(i)});const X=!bat?[]:L.filter(s=>!im1.has(s.id));
     if(!X.length){im();bar.hidden=true;return}
     /* không ghi tên: thanh này nằm trên màn hình thầy/cô, có thể đang được chia sẻ cho cả lớp */
     const t=X.length>1?X.length+' em đang rời tab':'Có em rời tab '+lau(X[0]);if(bar.firstChild.textContent!==t)bar.firstChild.textContent=t;bar.hidden=false;if(!xem.k||!X.every(s=>xem.k.has(s.id))){im();hu(.55)}xem.k=new Set(X.map(s=>s.id))}
   bar.lastChild.onclick=()=>{di().forEach(s=>im1.add(s.id));lan++;im();bar.hidden=true;xem.k=null;ghi()};
   setInterval(()=>{xem();if(bar.hidden)xem.k=null},500);
-  /* bật, tắt: màn dạy đề có nút trong nút ba chấm; trang bài dùng lại ô "Kêu chuông khi học viên rời tab" của bảng bên phải */
-  const dat=v=>{bat=v;ghi();ve();if(!v){im();bar.hidden=true}else if(!T.going()){hu(.3);setTimeout(im,900)}T.msg(v?'Đã bật chuông báo rời tab, kêu ở cả hai máy.':'Đã tắt chuông báo rời tab ở cả hai máy.')};
-  const P=document.getElementById('tP'),M=document.querySelector('#tB .tmm');let nut=null;
-  if(M){nut=document.createElement('button');nut.type='button';nut.dataset.bd='1';nut.onclick=()=>{if(bat!==null)dat(!bat)};M.prepend(nut)}
-  else if(P)P.addEventListener('change',e=>{if(e.target.dataset.p!=='bell')return;e.stopImmediatePropagation();dat(e.target.checked)},true);
-  function ve(){if(nut){nut.textContent=bat===false?'Bật chuông rời tab':'Tắt chuông rời tab';nut.title='Chuông kêu ở cả hai máy khi em rời tab'}const o=P&&P.querySelector('[data-p=bell]');if(o)o.checked=bat!==false}
+  /* bật, tắt: ô tick ở bảng bên phải (data-p=bell), cả màn dạy đề (day.js) lẫn trang bài (teach.js). Bảng vẽ lại liên tục nên hỏi bat() lúc vẽ */
+  const dat=v=>{bat=v;ghi();ve();if(!v){im();bar.hidden=true}else if(!T.going()){hu(.3);setTimeout(im,900)}T.msg(v?'Lớp này: rời tab là chuông kêu ở cả hai máy.':'Lớp này: đã tắt chuông rời tab.')};
+  const P=document.getElementById('tP');
+  if(P)P.addEventListener('change',e=>{if(e.target.dataset.p!=='bell')return;e.stopImmediatePropagation();const v=e.target.checked;e.target.blur();/* ô đang giữ con trỏ thì bảng của màn dạy đề ngừng vẽ lại */if(bat===null){e.target.checked=false;return}dat(v)},true);
+  function ve(){const o=P&&P.querySelector('[data-p=bell]');if(o)o.checked=!!bat}
   addEventListener('tch-frame',ve);addEventListener('tch-join',()=>{bat=null;im();im1.clear();bar.hidden=true});
   ['pointerdown','keydown'].forEach(k=>addEventListener(k,()=>{if(!C||C.state!=='running')mo()},{capture:true,passive:true}));
-  ve();window.__BAODONG={keu:()=>!!K&&!!C&&C.state==='running',dat};return}
+  window.__BAODONG={keu:()=>!!K&&!!C&&C.state==='running',dat,bat:()=>!!bat};ve();return}
 if(/[?&]teach=/.test(location.search))return;
 
 /* ================= HỌC SINH ================= */
 let D={},song=false,ten=null,nho=null,hen=0;
-const an=()=>document.visibilityState==='hidden',san=()=>!!C&&C.state==='running',tat=()=>D.o===0;
+const an=()=>document.visibilityState==='hidden',san=()=>!!C&&C.state==='running',tat=()=>D.o!==1;
 const nhan=(t,ms)=>{if(!nho){nho=document.createElement('button');nho.type='button';nho.id='bdE';nho.onclick=()=>{nho.hidden=true;nho.cho=0;mo()}}nho.textContent=t;nho.hidden=false;nho.cho=!ms;(document.querySelector('#mrD[open]')||document.body).appendChild(nho);clearTimeout(hen);if(ms)hen=setTimeout(()=>nho.hidden=true,ms)};
 const giau=()=>{if(nho){nho.hidden=true;nho.cho=false}};
 const ve0=()=>{im();if(ten!==null){document.title=ten;ten=null}};
@@ -4052,7 +4051,7 @@ async function vao(){await Promise.race([mo(),new Promise(r=>setTimeout(r,400))]
 ['pointerup','touchend','click','keydown'].forEach(k=>addEventListener(k,()=>{if(song&&!san())mo()},{capture:true,passive:true}));
 document.addEventListener('visibilitychange',di);addEventListener('pagehide',ve0);
 setInterval(()=>{const v=!!window.__LIVE;if(nho&&nho.cho&&san())giau();if(nho&&!nho.hidden){const m=document.querySelector('#mrD[open]');if(m&&nho.parentElement!==m)m.appendChild(nho)}/* khung slide mở sau lời nhắc thì che mất nó, vì là dialog */if(v===song)return;song=v;if(v){vao();di()}else{ve0();giau();if(C)C.suspend().catch(()=>{})}},500);
-const nhanD=v=>{v=v||{};const cu=D;D=v;if(tat()){ve0();giau();return}if((cu.i|0)!==(v.i|0)&&K){im();return}if(cu.o===0&&song){vao();di()}};
+const nhanD=v=>{v=v||{};const cu=D,cuTat=tat();D=v;if(tat()){ve0();giau();return}if((cu.i|0)!==(v.i|0)&&K){im();return}if(cuTat&&song){vao();di()}};
 /* trang làm đề: hoc.js đưa sang (__BDC). Trang bài: tự nghe tài liệu của lớp, cùng chỗ với kit/live.js */
 window.__BAODONG={nhan:nhanD,keu:()=>!!K&&san()};if(window.__BDC!==undefined)nhanD(window.__BDC);
 let ng=false;const nghe=async()=>{if(ng||!window.FB||!FB.watch||!FB.who||!FB.user)return;ng=true;try{const p=await FB.who(FB.user.uid);if(p&&p.cls)FB.watch('hw_board','c_'+p.cls,d=>nhanD((d||{}).bd));else ng=false}catch(e){ng=false}};
