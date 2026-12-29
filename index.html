@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi">
-<head><script id="vchk">(function(){var V='20261229171032';window.__BUILD=V;
+<head><script id="vchk">(function(){var V='20261230004419';window.__BUILD=V;
 if(location.protocol==='file:')return;
 var K='vchk:'+location.pathname,top=window.top===window,last=Date.now(),shown=false;
 function get(){var u=new URL('version.json',location.href);u.searchParams.set('t',Date.now());
@@ -231,8 +231,12 @@ window.__AIK="N3A2MzltZmJZRW1EUGRCdWMyZlcwV2N5WUYzYnlkR1dnOWdVU3dMYUp2WDhEUUU5Tm
    window.__AIK = các khoá nối bằng xuống dòng, đảo ngược + base64 (build.py / build_unit.py nhúng vào).
    window.AIF(url, init): như fetch, tự gắn khoá. Mỗi lượt gọi dùng khoá kế tiếp (mỗi máy bắt đầu ở một khoá ngẫu nhiên
    để chia đều cho cả lớp). Khoá bị 429 (hết lượt) thì nghỉ theo retry-after; khoá bị 401/403 (sai / đã xoá) nghỉ 1 giờ;
-   rồi thử ngay khoá khác. Thời gian nghỉ lưu ở localStorage 'aik:cd' để các tab và các bài khác trên máy cùng biết. */
+   rồi thử ngay khoá khác. Thời gian nghỉ lưu ở localStorage 'aik:cd' để các tab và các bài khác trên máy cùng biết.
+   30/12/2026 (user: "đổi hết sang infinity"): mọi lượt chat/completions đi qua hàm Firebase giữ khoá Infinity (kit/may-giang) trước.
+   Chưa đăng nhập, hết lượt, lỗi hay quá giờ thì dùng Groq như cũ. Ghi âm ra chữ vẫn là Groq vì Infinity không có. */
 (function(){
+  const MAY=(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?window.__MAYAI:'')||'https://asia-southeast1-ielts-selfstudy.cloudfunctions.net/giang';
+  let NGHI=0;
   let KEYS=[];
   try{KEYS=atob(window.__AIK||'').split('').reverse().join('').split(/\r?\n/).map(s=>s.trim()).filter(s=>s&&s[0]!=='#')}catch(e){}
   const id=k=>k.slice(-6);
@@ -242,7 +246,7 @@ window.__AIK="N3A2MzltZmJZRW1EUGRCdWMyZlcwV2N5WUYzYnlkR1dnOWdVU3dMYUp2WDhEUUU5Tm
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
   // bỏ Authorization trang tự gắn (có thể chứa cả danh sách khoá, sẽ làm Headers báo lỗi): AIF tự gắn từng khoá
   const hdrs=init=>{const x=init&&init.headers;if(!x)return [];if(x instanceof Headers)return [...x.entries()];if(Array.isArray(x))return x;return Object.entries(x)};
-  async function AIF(url,init){
+  async function groq(url,init){
     if(!KEYS.length)throw new Error('no key');
     let last=null;
     for(let round=0;round<2;round++){
@@ -267,7 +271,24 @@ window.__AIK="N3A2MzltZmJZRW1EUGRCdWMyZlcwV2N5WUYzYnlkR1dnOWdVU3dMYUp2WDhEUUU5Tm
     if(last)return last;
     throw new Error('all keys cooling down');
   }
-  window.AIF=AIF;window.AIF.count=KEYS.length;
+  const han=ms=>{const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal};
+  /* mã đăng nhập: trang bài và trang đề có __TOK hoặc FB, bài đọc nằm trong khung thì hỏi trang ngoài, màn dạy có __TCH */
+  async function ma(){for(const w of [window,parent])try{const u=w.FB&&w.FB.user;const t=w.__TOK?await w.__TOK():u&&u.getIdToken?await u.getIdToken():w.__TCH&&w.__TCH.tok?await w.__TCH.tok():'';if(t)return t}catch(e){}return ''}
+  /* trả null: để Groq làm thay */
+  async function may(init){
+    if(Date.now()<NGHI)return null;let b,t;
+    try{b=JSON.parse(init.body);t=await Promise.race([ma(),wait(5000)])}catch(e){return null}
+    if(!t)return null;
+    try{const r=await fetch(MAY,{method:'POST',signal:han(45000),headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({messages:b.messages})});
+      if(r.ok){const x=await r.text();if(JSON.parse(x).choices)return new Response(x,{status:200,headers:{'Content-Type':'application/json'}})}
+      if(r.status!==400)NGHI=Date.now()+(r.status===429?600e3:60e3)}
+    catch(e){NGHI=Date.now()+60e3}
+    return null}
+  /* trang tự đặt hạn 20-45 giây cho cả lượt; Infinity có câu lâu hơn, nên hạn tính ở đây, riêng cho từng máy */
+  async function AIF(url,init){
+    if(!/chat\/completions/.test(url))return groq(url,init);
+    return await may(init)||groq(url,{...init,signal:han(30000)})}
+  window.AIF=AIF;AIF.count=KEYS.length;AIF.nghi=ms=>{NGHI=Date.now()+ms};
 })();
 
 window.__FB={"apiKey":"AIzaSyDHsz_8Qt47_v88vM6rB9b02da2q3Ymw1g","authDomain":"ielts-selfstudy.firebaseapp.com","databaseURL":"https://ielts-selfstudy-default-rtdb.firebaseio.com","projectId":"ielts-selfstudy","storageBucket":"ielts-selfstudy.firebasestorage.app","messagingSenderId":"43736525563","appId":"1:43736525563:web:087e59b0e3f2af8e6e5e5e"};
@@ -637,13 +658,13 @@ if(CFG.where==='reading'){
   const put=()=>document.body.appendChild(fab);document.body?put():addEventListener('DOMContentLoaded',put);
 }
 })();
-window.__VG={"key": "u1t:voc", "audio": "u1t-vocab-audio.js?v=20261229171032", "names": {"ut": "Test Unit 1 · Từ vựng & Ngữ pháp"}, "test": false};
+window.__VG={"key": "u1t:voc", "audio": "u1t-vocab-audio.js?v=20261230004419", "names": {"ut": "Test Unit 1 · Từ vựng & Ngữ pháp"}, "test": false};
 window.__VOCW=[];
 window.__VOCQ={};
 /* ======================================================================
    TỪ VỰNG BẮT BUỘC TRƯỚC MỖI PHẦN (Upstream companion)
    Cấu hình (build_unit.py chèn trước script chính):
-     window.__VG = {key:'u2:voc', audio:'unit2-vocab-audio.js?v=20261229171032', names:{leadin:'Lead-in',...}}
+     window.__VG = {key:'u2:voc', audio:'unit2-vocab-audio.js?v=20261230004419', names:{leadin:'Lead-in',...}}
      window.__VOCW = [{id,s,t,pos,vi,en,ex,tr,x,hl?}, ...]   (s = id phần)
    Mỗi phần chỉ mở khi mọi từ của phần đó được đánh dấu "Đã thuộc".
    Lưu: localStorage[key] = {k:{id:1}} (đồng bộ cùng tiến độ).
