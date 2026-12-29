@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi">
-<head><script id="vchk">(function(){var V='20261229170627';window.__BUILD=V;
+<head><script id="vchk">(function(){var V='20261229171032';window.__BUILD=V;
 if(location.protocol==='file:')return;
 var K='vchk:'+location.pathname,top=window.top===window,last=Date.now(),shown=false;
 function get(){var u=new URL('version.json',location.href);u.searchParams.set('t',Date.now());
@@ -637,13 +637,13 @@ if(CFG.where==='reading'){
   const put=()=>document.body.appendChild(fab);document.body?put():addEventListener('DOMContentLoaded',put);
 }
 })();
-window.__VG={"key": "u1t:voc", "audio": "u1t-vocab-audio.js?v=20261229170627", "names": {"ut": "Test Unit 1 · Từ vựng & Ngữ pháp"}, "test": false};
+window.__VG={"key": "u1t:voc", "audio": "u1t-vocab-audio.js?v=20261229171032", "names": {"ut": "Test Unit 1 · Từ vựng & Ngữ pháp"}, "test": false};
 window.__VOCW=[];
 window.__VOCQ={};
 /* ======================================================================
    TỪ VỰNG BẮT BUỘC TRƯỚC MỖI PHẦN (Upstream companion)
    Cấu hình (build_unit.py chèn trước script chính):
-     window.__VG = {key:'u2:voc', audio:'unit2-vocab-audio.js?v=20261229170627', names:{leadin:'Lead-in',...}}
+     window.__VG = {key:'u2:voc', audio:'unit2-vocab-audio.js?v=20261229171032', names:{leadin:'Lead-in',...}}
      window.__VOCW = [{id,s,t,pos,vi,en,ex,tr,x,hl?}, ...]   (s = id phần)
    Mỗi phần chỉ mở khi mọi từ của phần đó được đánh dấu "Đã thuộc".
    Lưu: localStorage[key] = {k:{id:1}} (đồng bộ cùng tiến độ).
@@ -3520,7 +3520,7 @@ ${'' /* báo cáo */}.ccR{background:#fff;border:1px solid #d9e3e8;border-radius
     $w('.bd').addEventListener('click',e=>{const b=e.target.closest('[data-mo],[data-th]');if(!b)return;if(b.dataset.th)return stars(b.dataset.th);const k=b.dataset.mo;offKQ();shut();if(WU)return WU.mo(k);const i=Object.keys(log().seen).map(Number).find(i=>(T.deck(i)||{ks:[]}).ks.includes(k));if(i!==undefined)T.goto(i)});
     veKQ();demTu();doiW()}
   function veKQ(){const L=coMat(),D=L.map(soB),x=$w('.xt'),con=L.some(s=>conSai(s).length);if(kqF&&!L.some(s=>s.id===kqF))kqF='';$$w('[data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===kqF));const V=D.filter(d=>!kqF||d.u===kqF),z=$w('.kqL');z.classList.toggle('mot',V.length<2);z.innerHTML=V.map(d=>KQ1(d,1)).join('');
-    x.innerHTML=`${log().ex.n?'<button type="button" data-k="bl">Xem bài làm lại</button> ':''}${con?`<button type="button" data-k="lai">${vong().length?'Làm lại câu còn sai':'Cho làm lại câu sai'}</button> `:''}<button type="button" data-k="rp">📋 Báo cáo</button>`;x.onclick=e=>{const k=(e.target.closest('[data-k]')||{dataset:{}}).dataset.k;if(k==='bl'){/* mở lại phiếu trên máy em, em làm dở thì làm tiếp đúng chỗ */offKQ();const g=log();g.ex.xg=0;keep();X.put('ex',goiX(g.ex));live()}else if(k==='lai'){offKQ();soan()}else if(k==='rp')report()};
+    x.innerHTML=`${log().ex.n?'<button type="button" data-k="bl">Xem bài làm lại</button> ':''}${con?`<button type="button" data-k="lai">${vong().length?'Làm lại câu còn sai':'Cho làm lại câu sai'}</button> `:''}<button type="button" data-k="rp">📋 Báo cáo</button>`;x.onclick=e=>{const k=(e.target.closest('[data-k]')||{dataset:{}}).dataset.k;if(k==='bl'){/* mở lại phiếu trên máy em, em làm dở thì làm tiếp đúng chỗ */offKQ();const g=log();g.ex.xg=0;keep();X.put('ex',goiX(g.ex));hearX();/* vừa tải lại trang thì chưa nghe phiếu của em */live()}else if(k==='lai'){offKQ();soan()}else if(k==='rp')report()};
     guiKQ(D)}
   /* gửi sang máy các em: mỗi em nhận số liệu, máy em chỉ vẽ thẻ của mình. Không đổi thì không gửi lại */
   function guiKQ(D){if(!X.on()||!kqOn)return;const v=Object.fromEntries((D||coMat().map(soB)).map(d=>[d.u,{...d,con:d.con.map(c=>c.slice(0,2))}])),j=J(v);if(j!==kqJ){kqJ=j;X.put('ex',{n:log().ex.n||1,kq:v})}}
