@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi">
-<head><script id="vchk">(function(){var V='20261229170049';window.__BUILD=V;
+<head><script id="vchk">(function(){var V='20261229170627';window.__BUILD=V;
 if(location.protocol==='file:')return;
 var K='vchk:'+location.pathname,top=window.top===window,last=Date.now(),shown=false;
 function get(){var u=new URL('version.json',location.href);u.searchParams.set('t',Date.now());
@@ -637,13 +637,13 @@ if(CFG.where==='reading'){
   const put=()=>document.body.appendChild(fab);document.body?put():addEventListener('DOMContentLoaded',put);
 }
 })();
-window.__VG={"key": "u1t:voc", "audio": "u1t-vocab-audio.js?v=20261229170049", "names": {"ut": "Test Unit 1 · Từ vựng & Ngữ pháp"}, "test": false};
+window.__VG={"key": "u1t:voc", "audio": "u1t-vocab-audio.js?v=20261229170627", "names": {"ut": "Test Unit 1 · Từ vựng & Ngữ pháp"}, "test": false};
 window.__VOCW=[];
 window.__VOCQ={};
 /* ======================================================================
    TỪ VỰNG BẮT BUỘC TRƯỚC MỖI PHẦN (Upstream companion)
    Cấu hình (build_unit.py chèn trước script chính):
-     window.__VG = {key:'u2:voc', audio:'unit2-vocab-audio.js?v=20261229170049', names:{leadin:'Lead-in',...}}
+     window.__VG = {key:'u2:voc', audio:'unit2-vocab-audio.js?v=20261229170627', names:{leadin:'Lead-in',...}}
      window.__VOCW = [{id,s,t,pos,vi,en,ex,tr,x,hl?}, ...]   (s = id phần)
    Mỗi phần chỉ mở khi mọi từ của phần đó được đánh dấu "Đã thuộc".
    Lưu: localStorage[key] = {k:{id:1}} (đồng bộ cùng tiến độ).
@@ -3511,7 +3511,7 @@ ${'' /* báo cáo */}.ccR{background:#fff;border:1px solid #d9e3e8;border-radius
   function live(){win('🎯 Wrap up: các em đang làm lại','<div class="gr"></div>','wl');$w('.xt').innerHTML='<button type="button" class="go">🏁 Xem kết quả</button>';$w('.xt button').onclick=()=>WU&&X.busy()?X.thu():ketQua();veLive()}
   function veLive(){const e=log().ex,L=coMat(),b=$w('.bd'),y=b.scrollTop;$w('.gr').innerHTML=L.map(s=>{const I=e.to[s.id]||[],R=I.map(o=>kqV(e,s,o)),lam=R.filter(Boolean).length,xg=I.length&&daXong(e,s),v=e.u[s.id]||{},xem=!xg&&v.tv!=null&&!v.th?`đang xem lại thẻ từ ${v.tv+1}/${I.filter(o=>o.w).length}`:!v.d&&(v.q||[]).length&&v.p>=I.filter(o=>!WU||o.w).length?`đang gõ lại ${v.q.length} từ sai`:'',gyN=R.filter(r=>r&&r.gy).length;
       return `<article class="cd"><h3>${H(s.name)}<small class="${xg?'ok':''}">${!I.length?'không phải làm lại câu nào':xg?'✓ làm xong':xem?xem:lam?'đang làm…':'mới nhận'}</small></h3>${I.length?`<p style="margin:0"><b style="font-size:21px">${R.filter(r=>r&&r.ok).length}/${I.length}</b> làm lại đúng${lam<I.length?`, còn ${I.length-lam} chưa làm`:''}${gyN?`, ${gyN} từ có xem gợi ý`:''}</p><div class="rs">${I.map((o,i)=>`<i class="${!R[i]?'':R[i].ok?'y':'n'}" title="${!R[i]?'chưa làm':R[i].ok?'đúng':'vẫn sai'}">${H(soN(o))}</i>`).join('')}</div>`:''}${I.length?`<div class="wqs">${lapN(I,(o,i,tr)=>{const r=R[i],f=I.filter(x=>!WU||x.w).indexOf(o),dl=!r&&!xg&&f>=0&&f===v.p&&(!o.w||v.th),go=v.g&&v.g[0]===f&&f>=0?v.g[1]:!r&&WU&&o.q?WU.nhap(s,o.q,e.n):'',lai=(v.q||[]).includes(f)&&f>=0;return hangN(o,tr,`<i class="${!r?'':r.ok?'y':'n'}">${H(o.q?nhanK(o.q)[0]:'từ')}</i>`,(o.q?dongN('Lần đầu:',tlN(s,o.q),'n'):'')+(r?dongN(o.q?'Làm lại:':'Em gõ:',r.v,r.ok?'y':'n')+(r.ok?'':dongN('Đáp án:',o.q?T.key(o.q):o.w,'y'))+(r.gy?'<p class="wqT"><small>có xem gợi ý</small></p>':''):'')+(go?dongN('Đang gõ:',go,''):dl?'<p class="wqT"><small>đang làm câu này…</small></p>':'')+(o.w&&r&&!r.ok&&f>=0?`<p class="wqT"><small>${lai?'sẽ gõ lại từ này':'đã gõ lại đúng'}</small></p>`:''),dl?'dl':'')})}</div>`:''}</article>`}).join('');b.scrollTop=y;
-    const het=L.every(s=>daXong(e,s));$w('h2').textContent=het?'🎯 Wrap up: các em làm xong rồi':'🎯 Wrap up: các em đang làm lại'}
+    const het=L.every(s=>daXong(e,s));$w('h2').textContent=het?'🎯 Wrap up: các em làm xong rồi':WU&&!X.busy()&&!goiX(e)?'🎯 Wrap up: bài làm lại':'🎯 Wrap up: các em đang làm lại'}
 
   /* ---------- slide kết quả ---------- */
   const offKQ=()=>{if(!kqOn)return;kqOn=0;kqJ='';X.put('ex',null)};
@@ -3520,7 +3520,7 @@ ${'' /* báo cáo */}.ccR{background:#fff;border:1px solid #d9e3e8;border-radius
     $w('.bd').addEventListener('click',e=>{const b=e.target.closest('[data-mo],[data-th]');if(!b)return;if(b.dataset.th)return stars(b.dataset.th);const k=b.dataset.mo;offKQ();shut();if(WU)return WU.mo(k);const i=Object.keys(log().seen).map(Number).find(i=>(T.deck(i)||{ks:[]}).ks.includes(k));if(i!==undefined)T.goto(i)});
     veKQ();demTu();doiW()}
   function veKQ(){const L=coMat(),D=L.map(soB),x=$w('.xt'),con=L.some(s=>conSai(s).length);if(kqF&&!L.some(s=>s.id===kqF))kqF='';$$w('[data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===kqF));const V=D.filter(d=>!kqF||d.u===kqF),z=$w('.kqL');z.classList.toggle('mot',V.length<2);z.innerHTML=V.map(d=>KQ1(d,1)).join('');
-    x.innerHTML=`${log().ex.n?'<button type="button" data-k="bl">Xem bài làm lại</button> ':''}${con?`<button type="button" data-k="lai">${vong().length?'Làm lại câu còn sai':'Cho làm lại câu sai'}</button> `:''}<button type="button" data-k="rp">📋 Báo cáo</button>`;x.onclick=e=>{const k=(e.target.closest('[data-k]')||{dataset:{}}).dataset.k;if(k==='bl')live();else if(k==='lai'){offKQ();soan()}else if(k==='rp')report()};
+    x.innerHTML=`${log().ex.n?'<button type="button" data-k="bl">Xem bài làm lại</button> ':''}${con?`<button type="button" data-k="lai">${vong().length?'Làm lại câu còn sai':'Cho làm lại câu sai'}</button> `:''}<button type="button" data-k="rp">📋 Báo cáo</button>`;x.onclick=e=>{const k=(e.target.closest('[data-k]')||{dataset:{}}).dataset.k;if(k==='bl'){/* mở lại phiếu trên máy em, em làm dở thì làm tiếp đúng chỗ */offKQ();const g=log();g.ex.xg=0;keep();X.put('ex',goiX(g.ex));live()}else if(k==='lai'){offKQ();soan()}else if(k==='rp')report()};
     guiKQ(D)}
   /* gửi sang máy các em: mỗi em nhận số liệu, máy em chỉ vẽ thẻ của mình. Không đổi thì không gửi lại */
   function guiKQ(D){if(!X.on()||!kqOn)return;const v=Object.fromEntries((D||coMat().map(soB)).map(d=>[d.u,{...d,con:d.con.map(c=>c.slice(0,2))}])),j=J(v);if(j!==kqJ){kqJ=j;X.put('ex',{n:log().ex.n||1,kq:v})}}
