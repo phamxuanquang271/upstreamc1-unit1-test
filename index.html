@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi">
-<head><script id="vchk">(function(){var V='20261230004419';window.__BUILD=V;
+<head><script id="vchk">(function(){var V='20261230115235';window.__BUILD=V;
 if(location.protocol==='file:')return;
 var K='vchk:'+location.pathname,top=window.top===window,last=Date.now(),shown=false;
 function get(){var u=new URL('version.json',location.href);u.searchParams.set('t',Date.now());
@@ -246,7 +246,7 @@ window.__AIK="N3A2MzltZmJZRW1EUGRCdWMyZlcwV2N5WUYzYnlkR1dnOWdVU3dMYUp2WDhEUUU5Tm
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
   // bỏ Authorization trang tự gắn (có thể chứa cả danh sách khoá, sẽ làm Headers báo lỗi): AIF tự gắn từng khoá
   const hdrs=init=>{const x=init&&init.headers;if(!x)return [];if(x instanceof Headers)return [...x.entries()];if(Array.isArray(x))return x;return Object.entries(x)};
-  async function groq(url,init){
+  async function groq(url,init,nhanh){   // nhanh: khoá nào cũng đang nghỉ thì thôi luôn, không chờ
     if(!KEYS.length)throw new Error('no key');
     let last=null;
     for(let round=0;round<2;round++){
@@ -265,7 +265,7 @@ window.__AIK="N3A2MzltZmJZRW1EUGRCdWMyZlcwV2N5WUYzYnlkR1dnOWdVU3dMYUp2WDhEUUU5Tm
       if(last&&last.status===403&&!KEYS.some(k=>cdGet()[id(k)]>Date.now()))break;   // bị chặn mạng: thử thêm cũng vô ích
       // mọi khoá đang nghỉ: chờ khoá sớm rảnh nhất nếu không quá 20 giây, rồi thử thêm một vòng
       const soon=Math.min(...KEYS.map(k=>(cdGet()[id(k)]||0)))-Date.now();
-      if(round||soon>20000||(init&&init.signal&&init.signal.aborted))break;
+      if(round||nhanh||soon>20000||(init&&init.signal&&init.signal.aborted))break;
       await wait(Math.max(300,soon));
     }
     if(last)return last;
@@ -284,9 +284,17 @@ window.__AIK="N3A2MzltZmJZRW1EUGRCdWMyZlcwV2N5WUYzYnlkR1dnOWdVU3dMYUp2WDhEUUU5Tm
       if(r.status!==400)NGHI=Date.now()+(r.status===429?600e3:60e3)}
     catch(e){NGHI=Date.now()+60e3}
     return null}
+  /* riêng tra từ (wordbook.js) dùng Groq trước vì nhanh hơn 4 lần (user, 30/12/2026: "Tra từ về Groq … hết 300 lượt thì sang Infinity"). Lỗi, hết lượt hay quá 6 giây thì sang Infinity ngay.
+     Nghĩa còn thiếu mà Góc học tra ngầm (srs.js) vẫn đi Infinity để dành lượt Groq cho lúc em đang chờ */
+  const TRA=/^You are a bilingual English[^\n]{0,220}AS USED in the given sentence/,NGAM=/that contains the word or phrase/;
+  const laTra=init=>{try{const c=JSON.parse(init.body).messages[0].content;return TRA.test(c)&&!NGAM.test(c)}catch(e){return false}};
+  async function tra(url,init){let g=null;
+    try{g=await groq(url,{...init,signal:han(6000)},true);if(g.ok){const x=await g.text();if(JSON.parse(x).choices)return new Response(x,{status:200,headers:{'Content-Type':'application/json'}})}}catch(e){}
+    const r=await may(init);if(r)return r;if(g&&!g.ok)return g;throw new Error('all keys cooling down')}
   /* trang tự đặt hạn 20-45 giây cho cả lượt; Infinity có câu lâu hơn, nên hạn tính ở đây, riêng cho từng máy */
   async function AIF(url,init){
     if(!/chat\/completions/.test(url))return groq(url,init);
+    if(laTra(init))return tra(url,init);
     return await may(init)||groq(url,{...init,signal:han(30000)})}
   window.AIF=AIF;AIF.count=KEYS.length;AIF.nghi=ms=>{NGHI=Date.now()+ms};
 })();
@@ -658,13 +666,13 @@ if(CFG.where==='reading'){
   const put=()=>document.body.appendChild(fab);document.body?put():addEventListener('DOMContentLoaded',put);
 }
 })();
-window.__VG={"key": "u1t:voc", "audio": "u1t-vocab-audio.js?v=20261230004419", "names": {"ut": "Test Unit 1 · Từ vựng & Ngữ pháp"}, "test": false};
+window.__VG={"key": "u1t:voc", "audio": "u1t-vocab-audio.js?v=20261230115235", "names": {"ut": "Test Unit 1 · Từ vựng & Ngữ pháp"}, "test": false};
 window.__VOCW=[];
 window.__VOCQ={};
 /* ======================================================================
    TỪ VỰNG BẮT BUỘC TRƯỚC MỖI PHẦN (Upstream companion)
    Cấu hình (build_unit.py chèn trước script chính):
-     window.__VG = {key:'u2:voc', audio:'unit2-vocab-audio.js?v=20261230004419', names:{leadin:'Lead-in',...}}
+     window.__VG = {key:'u2:voc', audio:'unit2-vocab-audio.js?v=20261230115235', names:{leadin:'Lead-in',...}}
      window.__VOCW = [{id,s,t,pos,vi,en,ex,tr,x,hl?}, ...]   (s = id phần)
    Mỗi phần chỉ mở khi mọi từ của phần đó được đánh dấu "Đã thuộc".
    Lưu: localStorage[key] = {k:{id:1}} (đồng bộ cùng tiến độ).
