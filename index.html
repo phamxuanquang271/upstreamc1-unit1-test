@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi">
-<head><script id="vchk">(function(){var V='20270101225830';window.__BUILD=V;
+<head><script id="vchk">(function(){var V='20270101230434';window.__BUILD=V;
 if(location.protocol==='file:')return;
 var K='vchk:'+location.pathname,top=window.top===window,last=Date.now(),shown=false;
 function get(){var u=new URL('version.json',location.href);u.searchParams.set('t',Date.now());
@@ -666,13 +666,13 @@ if(CFG.where==='reading'){
   const put=()=>document.body.appendChild(fab);document.body?put():addEventListener('DOMContentLoaded',put);
 }
 })();
-window.__VG={"key": "u1t:voc", "audio": "u1t-vocab-audio.js?v=20270101225830", "names": {"ut": "Test Unit 1 · Từ vựng & Ngữ pháp"}, "test": false};
+window.__VG={"key": "u1t:voc", "audio": "u1t-vocab-audio.js?v=20270101230434", "names": {"ut": "Test Unit 1 · Từ vựng & Ngữ pháp"}, "test": false};
 window.__VOCW=[];
 window.__VOCQ={};
 /* ======================================================================
    TỪ VỰNG BẮT BUỘC TRƯỚC MỖI PHẦN (Upstream companion)
    Cấu hình (build_unit.py chèn trước script chính):
-     window.__VG = {key:'u2:voc', audio:'unit2-vocab-audio.js?v=20270101225830', names:{leadin:'Lead-in',...}}
+     window.__VG = {key:'u2:voc', audio:'unit2-vocab-audio.js?v=20270101230434', names:{leadin:'Lead-in',...}}
      window.__VOCW = [{id,s,t,pos,vi,en,ex,tr,x,hl?}, ...]   (s = id phần)
    Mỗi phần chỉ mở khi mọi từ của phần đó được đánh dấu "Đã thuộc".
    Lưu: localStorage[key] = {k:{id:1}} (đồng bộ cùng tiến độ).
@@ -4593,7 +4593,7 @@ async function luu(bc){if(bc)cho='bc';if(dang){cho=cho||1;return dang}if(!t0||!T
 async function luuBo(){const cu=T.at().i;if(X.on()||cu<0)return;const mn=document.createElement('div');mn.setAttribute('role','status');mn.style.cssText='position:fixed;inset:0;z-index:2147483600;display:grid;place-items:center;background:#f6f3ec;color:#22201b;font:600 18px/1.5 system-ui,sans-serif';document.body.appendChild(mn);const B=[];
   try{for(let i=0;T.deck(i)&&i<400;i++){if(X.on())return;const d=T.deck(i);if(!d.t&&!d.ks.length)continue;mn.textContent=`Đang lưu cả bộ slide cho các em… ${i+1}`;T.goto(i);await new Promise(r=>setTimeout(r,45));if(T.at().i!==i)continue;const x=chup(true);if(x&&!/v/.test(x.k))B.push(x)}}finally{if(!X.on())T.goto(cu);mn.remove()}
   if(!B.length)return;for(const x of B)x.z=await gz(J(x.o));const v=bam(B.map(x=>x.k+x.m+bam(x.o.h.replace(/ style="[^"]*"/g,''))).join()),ma='bb'+bam(U),ten=n=>ma+(n?'x'+n:'')+'_review',P=[];let n=DAY;for(const x of B){if(x.z.length>DAY-500)continue;if(n+x.z.length>DAY-400){P.push({s:{},m:{}});n=0}const p=P[P.length-1];p.s[x.k]=x.z;p.m[x.k]=x.m;n+=x.z.length+300}
-  await Promise.all(T.stu().map(async s=>{const c=await T.doc(ten(0),s.id);if(c&&c.v===v)return;for(const g of new Set(B.map(x=>x.o.g)))await nho1(s.id,'k'+g);for(const h of new Set(B.flatMap(x=>x.im)))await nho1(s.id,'h'+h);for(let i=P.length-1;i>=0;i--)await T.note(ten(i),s.id,i?P[i]:{...P[0],v,pt:P.length,ds:J(B.map(x=>x.k))})}))}
+  await Promise.all(T.stu().map(async s=>{const c=await T.doc(ten(0),s.id);if(c&&c.v===v)return;for(const g of new Set(B.map(x=>x.o.g)))await nho1(s.id,'k'+g);const hi=[...new Set(B.flatMap(x=>x.im))];for(let i=0;i<hi.length;i+=8)await Promise.all(hi.slice(i,i+8).map(h=>nho1(s.id,'h'+h)));for(let i=P.length-1;i>=0;i--)await T.note(ten(i),s.id,i?P[i]:{...P[0],v,pt:P.length,ds:J(B.map(x=>x.k))})}))}
 
 /* ---------- bảng trắng, PDF trên iPad ---------- */
 async function gomBang(){const V=window.__BVE;if(!V||!V.trang||!t0||!X.on())return;const t=t0;await Promise.all(V.trang().map(async g=>{const k='b'+g.p,L=g.L;let a='';if(g.a){const s=await V.anh(g.a);if(s){a=bam(s);if(!KHO['h'+a])KHO['h'+a]={s}}}if(t!==t0)return;
